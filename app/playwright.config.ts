@@ -18,7 +18,8 @@ export default defineConfig({
   outputDir: "../target/e2e/results",
   timeout: 60_000,
   expect: { timeout: 5_000 },
-  workers: 4,
+  // The computers of GitHub are small: with more at once, a single step can take longer than its limit.
+  workers: process.env.CI ? 1 : 4,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: "line",
