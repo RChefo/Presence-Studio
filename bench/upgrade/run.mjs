@@ -73,6 +73,9 @@ async function prepare() {
 Import-Certificate -FilePath \\\\host.lan\\Data\\kit\\ca.pem -CertStoreLocation Cert:\\LocalMachine\\Root | Out-Null
 $hosts = "$env:SystemRoot\\System32\\drivers\\etc\\hosts"
 if (-not (Select-String -Path $hosts -Pattern 'release-assets' -Quiet)) { Add-Content $hosts "\`r\`n127.0.0.1 github.com\`r\`n127.0.0.1 release-assets.githubusercontent.com" }
+# The machine is given the time of this zone. With another one its clock would be hours off after the power cut.
+tzutil /s UTC
+w32tm /resync /force | Out-Null
 (Get-CimInstance Win32_OperatingSystem | ForEach-Object { "$($_.Caption) $($_.Version)" })
 `, { ms: 3600000 }));
   console.log(await agent("user", "kit", `

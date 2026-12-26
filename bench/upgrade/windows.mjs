@@ -249,12 +249,20 @@ const phases = {
     await page.screenshot({ path: join(here, "private.png") });
     check(same(lastActivity(), activity) && names() === "presence-engine.exe,presence-studio.exe", "and the activity goes on", names());
     await quit();
+    // The program that looks lives for less than a tenth of a second.
+    const watch = spawn("powershell", ["-NoProfile", "-Command", "'ready'; $end = (Get-Date).AddSeconds(60); while ((Get-Date) -lt $end) { $p = [Diagnostics.Process]::GetProcessesByName('presence-studio'); if ($p.Count) { 'seen'; break }; [Threading.Thread]::Sleep(5) }"]);
+    let seen = "";
+    watch.stdout.on("data", (d) => (seen += d));
+    await until(() => seen.includes("ready"), 20000);
     spawn(engine, ["--background"], { detached: true, stdio: "ignore" }).unref();
-    let looked = false;
-    await until(() => (looked ||= processes().some((p) => p.Name === "presence-studio.exe")), 40000);
-    await until(() => names() === "presence-engine.exe", 40000);
+    check(await until(() => seen.includes("seen"), 60000), "the engine looks by itself after its start");
+    check(await until(() => names() === "presence-engine.exe", 40000), "only the engine goes on", names());
     const { state } = await ask("load");
-    check(looked && !state.update && names() === "presence-engine.exe", "the check in the background ends without a word", names());
+    check(!state.update, "and nothing is said to be new");
+    // It was ended completely and started again, so the profile counts from now on.
+    const plain = ({ timestamps, ...rest }) => rest;
+    const now = JSON.parse(shown().now ?? "null");
+    check(now && same(plain(now), plain(activity)) && now.timestamps.start > activity.timestamps.start, "and the same profile is shown", `${JSON.stringify(activity)} | ${discord().trim().split("\n").slice(-4).join(" ")}`);
     await quit();
   },
 
