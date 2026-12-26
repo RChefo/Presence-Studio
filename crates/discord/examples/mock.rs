@@ -10,7 +10,18 @@ use serde_json::json;
 fn main() {
     let path = std::path::PathBuf::from(std::env::args().nth(1).expect("path"));
     loop {
-        let mut peer = mock::Peer::ready(&path);
+        let mut peer = mock::Peer::accept(&path);
+        // An engine that is stopped just now hangs up before it said anything.
+        if peer.read().is_err() {
+            println!("hung up");
+            continue;
+        }
+        let hello = json!({ "cmd": "DISPATCH", "evt": "READY", "data": { "v": 1, "user": { "id": "1", "username": "tester" } } });
+        let bytes = peer.raw(1, hello.to_string().as_bytes());
+        if peer.try_write(&bytes).is_err() {
+            println!("hung up");
+            continue;
+        }
         println!("connected");
         while let Ok((_, v)) = peer.read() {
             println!("{}", v["args"]["activity"]);

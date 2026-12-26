@@ -48,6 +48,12 @@ function setVersion(version) {
   // The lock file names the version of each of our own packages.
   run("cargo", ["update", "--workspace", "--offline"], src);
 }
+if (windows) {
+  // The stand-in for Discord. A clean Windows lacks the C library that it would ask for otherwise.
+  const target = join(out, "mockbuild");
+  run("cargo", ["--config", 'target."cfg(windows)".rustflags=["-Ctarget-feature=+crt-static"]', "build", "--release", "--locked", "--target-dir", target, "-p", "presence-discord", "--example", "mock"], root);
+  cpSync(join(target, "release/examples/mock.exe"), join(out, "mock.exe"));
+}
 const bundles = join(src, "target/dist/bundle");
 const kinds = windows ? ["nsis"] : ["appimage", "deb", "rpm"];
 

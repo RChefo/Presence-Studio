@@ -106,7 +106,7 @@ async function setUp() {
   await page.getByRole("button", { name: /Open the studio|Finish|Done/ }).click();
   await page.getByRole("region", { name: "Draft", exact: true }).waitFor();
   await page.keyboard.press("Control+Enter");
-  await until(() => discord().includes("\n{"));
+  check(await until(() => discord().includes("\n{"), 30000), "Discord shows the first activity");
   await page.locator("header").getByRole("button", { name: "Settings", exact: true }).click();
   await page.getByRole("switch", { name: /Start with|Start when|sign in/i }).first().click();
   await until(() => reg("query", RUN).includes("Presence Studio"));

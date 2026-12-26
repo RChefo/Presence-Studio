@@ -106,7 +106,7 @@ async function test() {
     const p = await ask("saveProfile", { profile: { id: "", name: "Kept", icon: "custom", color: "teal", category: "", favorite: false, shortcut: "", subject: "", createdMs: 0, updatedMs: 0, usedMs: 0, activity } });
     await ask("setRules", { rules: [{ id: "", name: "Night", enabled: true, trigger: null, join: "all", conditions: [{ type: "siteActive", site: "example.com" }], action: { type: "pause" }, delayS: 0, cooldownS: 0 }] });
     await ask("activate", { id: p.id });
-    await until(() => lastActivity()?.details === "Keeps");
+    check(await until(() => lastActivity()?.details === "Keeps"), "Discord shows the first activity");
     const before = await load();
     const shown = lastActivity();
     const { times } = said();

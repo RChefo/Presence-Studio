@@ -14,6 +14,12 @@ const kit = join(share, "kit");
 const up = join(root, "target/upgrade");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** The file server of the machine lets Windows remember what is in a folder, so new scripts would be seen minutes later. */
+const forget = () => docker("exec", "ps-win", "sh", "-c", `grep -q 'directory leases' /etc/samba/smb.conf && exit
+sed -i 's/^\\[global\\]/[global]\\n    smb3 directory leases = no/' /etc/samba/smb.conf
+smbcontrol all reload-config
+kill $(smbstatus -b | grep -oE '^[0-9]+' | sort -u) 2>/dev/null; true`);
+
 /** Let the agent run a script and wait for its end. */
 async function agent(kind, name, script, { ms = 600000, until } = {}) {
   const at = (ext) => join(share, kind, `${name}.${ext}`);
@@ -40,7 +46,7 @@ $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
 const helpers = `${box}
 Get-Process mock -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.CommandLine -like '*server.mjs*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-Start-Process "$box\\mock.exe" -ArgumentList '\\\\.\\pipe\\ps-upgrade' -WindowStyle Hidden -RedirectStandardOutput "$box\\discord.txt"
+Start-Process "$box\\mock.exe" -ArgumentList '\\\\.\\pipe\\ps-upgrade' -WindowStyle Hidden -RedirectStandardOutput "$box\\discord.txt" -RedirectStandardError "$box\\discord-errors.txt"
 Start-Process $node -ArgumentList "$box\\server.mjs $box\\packages" -WindowStyle Hidden
 Start-Sleep 1
 `;
@@ -60,6 +66,7 @@ async function prepare() {
   const pnpm = join(root, "node_modules/.pnpm");
   const core = readdirSync(pnpm).find((n) => n.startsWith("playwright-core@"));
   cpSync(join(pnpm, core, "node_modules/playwright-core"), join(kit, "playwright-core"), { recursive: true });
+  forget();
   // The names of GitHub lead to the machine itself, which trusts the certificate of the stand-in.
   // The first time this waits for the end of the installation of Windows.
   console.log(await agent("admin", "prepare", `
@@ -70,7 +77,7 @@ if (-not (Select-String -Path $hosts -Pattern 'release-assets' -Quiet)) { Add-Co
 `, { ms: 3600000 }));
   console.log(await agent("user", "kit", `
 Get-Process mock, node -ErrorAction SilentlyContinue | Stop-Process -Force
-robocopy \\\\host.lan\\Data\\kit C:\\ps /MIR /NFL /NDL /NJH /NJS /NP | Out-Null
+robocopy \\\\host.lan\\Data\\kit C:\\ps /MIR /R:3 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
 [Environment]::SetEnvironmentVariable('PRESENCE_STUDIO_DISCORD', '\\\\.\\pipe\\ps-upgrade', 'User')
 # Only for this app: the widgets of Windows use WebView2 as well and would take the port.
 [Environment]::SetEnvironmentVariable('WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS', $null, 'User')
@@ -119,6 +126,9 @@ ipconfig /flushdns | Out-Null
     await sleep(3000);
     if (docker("inspect", "-f", "{{.State.Running}}", "ps-win").trim() !== "true") docker("start", "ps-win");
     else docker("restart", "-t", "1", "ps-win");
+    // The start of the container wrote that file anew.
+    await sleep(15000);
+    forget();
     console.log(await agent("user", "power-after", helpers + phase("power-after"), { ms: 900000 }));
   },
 };
