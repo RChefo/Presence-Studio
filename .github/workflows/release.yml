@@ -80,7 +80,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p out
-          find target -path '*/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -exec cp {} out/ \;
+          # Tauri leaves the tools that make the AppImage beside it.
+          find target -path '*/bundle/*' -type f ! -name 'linuxdeploy*' \( -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -exec cp {} out/ \;
           cp dist/*.zip out/ 2>/dev/null || true
           # Tauri gives the update package of both kinds of Mac the same name.
           case "${{ matrix.args }}" in *aarch64*) arch=aarch64 ;; *) arch=x64 ;; esac
