@@ -54,7 +54,7 @@ async function prepare() {
   mkdirSync(kit, { recursive: true });
   cpSync(process.execPath, join(kit, "node.exe"));
   for (const f of ["server.mjs", "windows.mjs"]) cpSync(join(import.meta.dirname, f), join(kit, f));
-  cpSync(join(up, "packages"), join(kit, "packages"), { recursive: true });
+  cpSync(join(up, "packages"), join(kit, "packages"), { recursive: true, filter: (f) => !/\.(AppImage|deb|rpm)(\.sig)?$/.test(f) });
   cpSync(join(up, "ca.pem"), join(kit, "ca.pem"));
   cpSync(join(up, "mock.exe"), join(kit, "mock.exe"));
   const pnpm = join(root, "node_modules/.pnpm");
