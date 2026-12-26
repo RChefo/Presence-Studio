@@ -236,6 +236,28 @@ const phases = {
     check(names() === "presence-engine.exe", "nothing but the engine is left afterwards", names());
   },
 
+  /** The real GitHub, while the repository is private: nobody gets an update, and nothing breaks. */
+  async private() {
+    await fresh();
+    const page = await setUp();
+    const activity = lastActivity();
+    await page.getByRole("button", { name: "Updates", exact: true }).click();
+    const answer = await fetch("https://github.com/RChefo/Presence-Studio/releases/download/updates/stable.json").then((a) => a.status);
+    check(answer === 404, "GitHub keeps the update file from strangers", String(answer));
+    await button(page, "Check for updates").click();
+    check(await text(page, /Couldn’t check for updates/, 40000), "a check by hand says that it did not work");
+    await page.screenshot({ path: join(here, "private.png") });
+    check(same(lastActivity(), activity) && names() === "presence-engine.exe,presence-studio.exe", "and the activity goes on", names());
+    await quit();
+    spawn(engine, ["--background"], { detached: true, stdio: "ignore" }).unref();
+    let looked = false;
+    await until(() => (looked ||= processes().some((p) => p.Name === "presence-studio.exe")), 40000);
+    await until(() => names() === "presence-engine.exe", 40000);
+    const { state } = await ask("load");
+    check(looked && !state.update && names() === "presence-engine.exe", "the check in the background ends without a word", names());
+    await quit();
+  },
+
   /** A new version whose engine never answers. */
   async mute() {
     mode({ stable: "mute_x64-setup.exe", claim: next });
