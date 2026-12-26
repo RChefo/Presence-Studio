@@ -13,6 +13,10 @@ on:
   workflow_dispatch:
 permissions: { contents: read }
 
+# The compiler that the programs were tested with. A newer one brings new lints and is a change of its own.
+env:
+  RUSTUP_TOOLCHAIN: "1.94.1"
+
 jobs:
   build:
     strategy:
@@ -40,6 +44,8 @@ jobs:
       # No caches here: a release is built from the tag and the lock files only.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24 }
+      - run: rustup toolchain install $RUSTUP_TOOLCHAIN --profile minimal
+        shell: bash
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev patchelf rpm file
       - if: runner.os == 'macOS'

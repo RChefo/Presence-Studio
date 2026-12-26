@@ -1,6 +1,6 @@
 # Presence Studio: final report
 
-26 December 2026. Everything is local in `E:\Tools\Presence-Studio`. Nothing was committed, published, registered, signed or bought.
+26 December 2026. The project is in `E:\Tools\Presence-Studio` and, since you asked for it, in the private repository RChefo/Presence-Studio. Nothing was published, registered, signed or bought.
 
 ## In short
 

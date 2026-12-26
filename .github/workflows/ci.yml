@@ -7,6 +7,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The compiler that the programs were tested with. A newer one brings new lints and is a change of its own.
+env:
+  RUSTUP_TOOLCHAIN: "1.94.1"
+
 jobs:
   test:
     strategy:
@@ -21,10 +25,11 @@ jobs:
         with: { version: 12 }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 24, cache: pnpm }
+      - run: rustup toolchain install $RUSTUP_TOOLCHAIN --profile minimal --component clippy,rustfmt
+        shell: bash
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev dbus xvfb openbox
-      - run: rustup component add clippy rustfmt
       - run: pnpm install --frozen-lockfile
       - name: Types for the interface
         run: cargo test -q --locked -p presence-core --features ts
