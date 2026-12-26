@@ -1,0 +1,10 @@
+target/
+node_modules/
+dist/
+*.tsbuildinfo
+crates/core/bindings/
+app/src-tauri/gen/
+.DS_Store
+app/src-tauri/binaries/
+__pycache__/
+app/test-results/

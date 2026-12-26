@@ -1,0 +1,8 @@
+packages:
+  - app
+  - extensions/*
+  - website
+
+allowBuilds:
+  esbuild: false
+  "@vscode/vsce-sign": false

@@ -1,0 +1,9 @@
+{
+  "name": "Presence Studio",
+  "slug": "presence-studio",
+  "identifier": "io.github.rchefo.presence-studio",
+  "repository": "https://github.com/RChefo/Presence-Studio",
+  "nativeHost": "io.github.rchefo.presence_studio",
+  "firefoxId": "presence-studio@rchefo.github.io",
+  "devKey": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtNG+gSWFiygWSt8RLKTSVvS9a5HDB48XVQ02H7XmR2AFu4Cwy2pqZV2/TNBH6o4fWdPvIqJtBFilfA/4GgVfsDV98sIHjoVCu+Ip6e24j8h9VbgabAvUJW/55LGbh6EOJjMs8U5mePCgfajvfn09kzrI/C0ITjnyYXSYaDhAVA5uVtBiv4oF70SKDwQqrN3qoZ1R0CxmEIhIR93di4OuQQCxqsoZ5nVi3K8LfLp00W9FyxU1Ij7OYoDEiYLc8l8EIwvXiIbHLmJXzitfIqwWhR+UUfnm110IWZ/GfOgUdmMe8eDa7M2YSzvqTOOmAvtthIBt2dV6ACTxS4ubvjYvHwIDAQAB"
+}

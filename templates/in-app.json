@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "in-app",
+  "name": "Current app",
+  "description": "Names the app in front, for linked apps.",
+  "author": "Presence Studio",
+  "category": "productivity",
+  "tags": [
+    "app"
+  ],
+  "icon": "briefcase",
+  "needs": [
+    "detection"
+  ],
+  "activity": {
+    "name": "{application|My computer}",
+    "details": "Working in {application|an app}",
+    "large": {
+      "src": "art:working"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

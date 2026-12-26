@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "competing",
+  "name": "Tournament",
+  "description": "Uses “Competing in” instead of “Playing”.",
+  "author": "Presence Studio",
+  "category": "gaming",
+  "tags": [
+    "esports",
+    "ranked"
+  ],
+  "icon": "sword",
+  "activity": {
+    "kind": "competing",
+    "name": "a tournament",
+    "details": "Best of three",
+    "large": {
+      "src": "art:gaming"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

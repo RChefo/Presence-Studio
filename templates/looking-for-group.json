@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "looking-for-group",
+  "name": "Looking for players",
+  "description": "Tells friends how many places are free.",
+  "author": "Presence Studio",
+  "category": "gaming",
+  "tags": [
+    "party",
+    "lfg",
+    "multiplayer"
+  ],
+  "icon": "controller",
+  "activity": {
+    "details": "Looking for players",
+    "state": "Join in",
+    "party": {
+      "size": 1,
+      "max": 4
+    },
+    "large": {
+      "src": "art:gaming"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

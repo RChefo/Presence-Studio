@@ -1,0 +1,102 @@
+# Builds all packages for a version tag and puts them into a draft release. A person publishes it.
+#
+# Variables (Settings → Secrets and variables → Actions):
+#   vars.PRESENCE_STUDIO_APP_ID       Discord application of official builds
+#   vars.PRESENCE_STUDIO_UPDATE_FEED  only for another place than this repository's releases
+#   vars.PRESENCE_STUDIO_UPDATE_KEY   public half of the update key
+#   secrets.TAURI_SIGNING_PRIVATE_KEY(_PASSWORD)  private half. Losing it ends updates for everyone
+#   secrets.APPLE_*                   signing and notarisation on macOS
+# Everything still builds without them, but unsigned and without updates.
+name: Release
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch:
+permissions: { contents: read }
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, args: "--portable" }
+          - { os: macos-latest, args: "--target aarch64-apple-darwin" }
+          - { os: macos-latest, args: "--target x86_64-apple-darwin" }
+          # The oldest system with WebKitGTK 4.1, because packages need at least the glibc they were built with.
+          - { os: ubuntu-22.04, args: "" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    environment: release
+    env:
+      PRESENCE_STUDIO_APP_ID: ${{ vars.PRESENCE_STUDIO_APP_ID }}
+      PRESENCE_STUDIO_UPDATE_FEED: ${{ vars.PRESENCE_STUDIO_UPDATE_FEED }}
+      PRESENCE_STUDIO_UPDATE_KEY: ${{ vars.PRESENCE_STUDIO_UPDATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { version: 12 }
+      # No caches here: a release is built from the tag and the lock files only.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev patchelf rpm file
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: pnpm install --frozen-lockfile
+      - run: cargo test -q --locked -p presence-core --features ts
+      - name: Version of the tag and of the app
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: test "v$(node -p "require('./app/package.json').version")" = "$GITHUB_REF_NAME"
+      - name: Apple certificate
+        if: runner.os == 'macOS'
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          # Tauri tries to sign as soon as these exist, even when they are empty.
+          [ -z "$CERTIFICATE" ] && exit 0
+          { echo "APPLE_CERTIFICATE=$CERTIFICATE"; echo "APPLE_CERTIFICATE_PASSWORD=$CERTIFICATE_PASSWORD"
+            echo "APPLE_SIGNING_IDENTITY=$IDENTITY"; echo "APPLE_API_ISSUER=$API_ISSUER"; echo "APPLE_API_KEY=$API_KEY"; } >> "$GITHUB_ENV"
+      - run: node app/dev/package.mjs ${{ matrix.args }}
+      - name: The installer holds the engine that was just built
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          7z x -y -otarget/look target/dist/bundle/nsis/*-setup.exe > /dev/null
+          for p in presence-engine presence-bridge; do cmp target/look/$p.exe target/dist/$p.exe; done
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p out
+          find target -path '*/bundle/*' -type f \( -name '*-setup.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.app.tar.gz' -o -name '*.sig' \) -exec cp {} out/ \;
+          cp dist/*.zip out/ 2>/dev/null || true
+          # Tauri gives the update package of both kinds of Mac the same name.
+          case "${{ matrix.args }}" in *aarch64*) arch=aarch64 ;; *) arch=x64 ;; esac
+          for f in out/*.app.tar.gz out/*.app.tar.gz.sig; do
+            if [ -e "$f" ]; then mv "$f" "${f/.app.tar.gz/_$arch.app.tar.gz}"; fi
+          done
+          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "packages-${{ strategy.job-index }}", path: out, if-no-files-found: error }
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions: { contents: write, id-token: write, attestations: write }
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: out, merge-multiple: true }
+      - run: cd out && sha256sum * > SHA256SUMS
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: "out/*" }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes $pre

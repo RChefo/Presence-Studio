@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "studying",
+  "name": "Studying",
+  "description": "Your subject and how long you have been at it.",
+  "author": "Presence Studio",
+  "category": "studying",
+  "tags": [
+    "school",
+    "university",
+    "focus"
+  ],
+  "icon": "studying",
+  "subject": "Linear algebra",
+  "activity": {
+    "details": "Studying {activity|for an exam}",
+    "state": "Back later",
+    "large": {
+      "src": "art:studying"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

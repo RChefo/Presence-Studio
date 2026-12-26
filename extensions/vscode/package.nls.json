@@ -1,0 +1,38 @@
+{
+  "name": "Presence Studio",
+  "description": "Reports what you are working on to the Presence Studio app on this computer.",
+  "pause": "Pause Reporting",
+  "resume": "Resume Reporting",
+  "setting.paused": "Report nothing from this editor.",
+  "setting.excluded": "Workspaces that are never reported. Use a folder or workspace name (`client-work`), or a path (`~/work/secret`, `D:\\Private\\*`), which includes everything below it.",
+
+  "status.on": "Presence on",
+  "status.off": "Presence off",
+  "status.offline": "Presence offline",
+  "status.refused": "Presence error",
+  "status.paused": "Presence paused",
+  "status.excluded": "Presence excluded",
+
+  "why.on": "Connected to Presence Studio.",
+  "why.off": "Connected. Editor activity is switched off in the Presence Studio app.",
+  "why.offline": "The Presence Studio app is not running. This connects by itself when it starts.",
+  "why.refused": "The Presence Studio app refused the connection. Update the app and this extension.",
+  "why.paused": "Nothing is reported from this editor.",
+  "why.excluded": "This workspace is excluded in your settings. Nothing is reported.",
+
+  "sending": "Sent now:",
+  "sending.nothing": "Nothing is sent right now.",
+  "click.pause": "Select to pause.",
+  "click.resume": "Select to resume.",
+
+  "var.project": "Project",
+  "var.workspace": "Workspace",
+  "var.filename": "File",
+  "var.language": "Language",
+  "var.line": "Line",
+  "var.editing": "Activity",
+
+  "editing.editing": "Editing",
+  "editing.viewing": "Viewing",
+  "editing.debugging": "Debugging"
+}

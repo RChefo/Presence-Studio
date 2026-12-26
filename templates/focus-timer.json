@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "focus-timer",
+  "name": "Focus timer",
+  "description": "A 25 minute countdown that others can see.",
+  "author": "Presence Studio",
+  "category": "studying",
+  "tags": [
+    "pomodoro",
+    "countdown",
+    "focus"
+  ],
+  "icon": "graduation",
+  "activity": {
+    "details": "In a focus session",
+    "state": "Free when the timer ends",
+    "large": {
+      "src": "art:studying"
+    },
+    "timer": {
+      "type": "countdown",
+      "minutes": 25
+    }
+  }
+}

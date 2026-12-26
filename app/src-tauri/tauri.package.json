@@ -1,0 +1,21 @@
+{
+  "bundle": {
+    "externalBin": ["binaries/presence-engine", "binaries/presence-bridge"],
+    "resources": { "../../THIRD_PARTY_LICENSES.txt": "THIRD_PARTY_LICENSES.txt" },
+    "publisher": "RChefo",
+    "homepage": "https://github.com/RChefo/Presence-Studio",
+    "license": "MIT OR Apache-2.0",
+    "copyright": "Presence Studio contributors",
+    "category": "Utility",
+    "shortDescription": "Create, customise and automate your Discord Rich Presence",
+    "longDescription": "Presence Studio shows what you are doing on your Discord profile, the way you want it. Write it yourself or let your apps and rules decide. Not affiliated with Discord.",
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "installer/hooks.nsh"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": { "message": "Presence Studio" },
+  "description": { "message": "Reports the sites you choose to the Presence Studio app on this computer." },
+
+  "status_connecting": { "message": "Connecting" },
+  "status_connecting_why": { "message": "Looking for the Presence Studio app." },
+  "status_missing": { "message": "App not found" },
+  "status_missing_why": { "message": "Install Presence Studio and start it once." },
+  "status_forbidden": { "message": "Not accepted" },
+  "status_forbidden_why": { "message": "The app does not know this version of the extension. Update both." },
+  "status_failed": { "message": "Connection failed" },
+  "status_failed_why": { "message": "Restart the Presence Studio app. If that does not help, install it again." },
+  "status_offline": { "message": "App not running" },
+  "status_offline_why": { "message": "Start Presence Studio. This connects by itself." },
+  "status_refused": { "message": "Update needed" },
+  "status_refused_why": { "message": "The app refused the connection. Update the app and this extension." },
+  "status_disabled": { "message": "Off in the app" },
+  "status_disabled_why": { "message": "Open Integrations in Presence Studio and switch on Browser." },
+  "status_paused": { "message": "Paused" },
+  "status_paused_why": { "message": "Nothing is sent from this browser." },
+  "status_connected": { "message": "Connected" },
+  "status_connected_why": { "message": "Sites that are on here and in the app are reported." },
+
+  "site": { "message": "This site" },
+  "site_switch": { "message": "Report $SITE$", "placeholders": { "site": { "content": "$1" } } },
+  "site_none": { "message": "This page cannot be reported." },
+  "site_off": { "message": "Off. Nothing about this site is read." },
+  "site_on": { "message": "On. The title and media of this site are read." },
+  "site_private": { "message": "Never reported, because titles here can contain private messages." },
+  "site_not_in_app": {
+    "message": "On here, but not in the app, so nothing is sent. Add $SITE$ under Integrations in Presence Studio.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+
+  "sent": { "message": "Sent right now" },
+  "sent_nothing": { "message": "Nothing" },
+  "sent_site": { "message": "Site" },
+  "sent_website": { "message": "Website" },
+  "sent_page": { "message": "Page" },
+  "sent_track": { "message": "Track" },
+  "sent_artist": { "message": "Artist" },
+  "sent_album": { "message": "Album" },
+  "sent_playback": { "message": "Playing" },
+
+  "pause": { "message": "Pause reporting" }
+}

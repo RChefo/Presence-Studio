@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "open-source",
+  "name": "Open source",
+  "description": "Show your project, with a button that leads to it.",
+  "author": "Presence Studio",
+  "category": "programming",
+  "tags": [
+    "github",
+    "project"
+  ],
+  "icon": "code",
+  "activity": {
+    "details": "Working on open source",
+    "state": "Contributions welcome",
+    "large": {
+      "src": "art:coding"
+    },
+    "timer": {
+      "type": "elapsed"
+    },
+    "buttons": [
+      {
+        "label": "View the project",
+        "url": "https://github.com/"
+      }
+    ]
+  }
+}

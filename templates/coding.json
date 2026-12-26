@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "coding",
+  "name": "Coding",
+  "description": "The project and the language you work in, from your editor.",
+  "author": "Presence Studio",
+  "category": "programming",
+  "tags": [
+    "code",
+    "vs code",
+    "developer"
+  ],
+  "icon": "coding",
+  "needs": [
+    "editor"
+  ],
+  "activity": {
+    "details": "Working on {project|a project}",
+    "state": "{editing|Writing} {language|code}",
+    "large": {
+      "src": "art:coding",
+      "text": "{language|Code}"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

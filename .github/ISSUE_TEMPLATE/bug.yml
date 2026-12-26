@@ -1,0 +1,25 @@
+name: Something does not work
+description: Report a problem
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: Problem report
+      description: "Settings → Your data → Copy a problem report. It contains no names or texts, but please read it first."
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: System and Discord version
+      placeholder: Windows 11, Discord stable

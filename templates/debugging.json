@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "debugging",
+  "name": "Debugging",
+  "description": "For the days when it worked yesterday.",
+  "author": "Presence Studio",
+  "category": "programming",
+  "tags": [
+    "code",
+    "bug"
+  ],
+  "icon": "bug",
+  "needs": [
+    "editor"
+  ],
+  "activity": {
+    "details": "Looking for a bug",
+    "state": "In {language|the code}",
+    "large": {
+      "src": "art:coding"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

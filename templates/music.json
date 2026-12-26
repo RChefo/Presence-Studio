@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "id": "music",
+  "name": "Music",
+  "description": "Track and artist from your media player, with its position.",
+  "author": "Presence Studio",
+  "category": "music",
+  "tags": [
+    "song",
+    "player"
+  ],
+  "icon": "music",
+  "needs": [
+    "media"
+  ],
+  "activity": {
+    "kind": "listening",
+    "name": "{artist|Music}",
+    "details": "{track|Good music}",
+    "state": "{artist|}",
+    "large": {
+      "src": "art:music",
+      "text": "{album|On repeat}"
+    },
+    "timer": {
+      "type": "playback"
+    },
+    "display": "details"
+  }
+}

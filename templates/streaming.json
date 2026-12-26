@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "id": "streaming",
+  "name": "Streaming",
+  "description": "Tells people that you are live, with a button to your channel.",
+  "author": "Presence Studio",
+  "category": "streaming",
+  "tags": [
+    "twitch",
+    "live",
+    "obs"
+  ],
+  "icon": "streaming",
+  "activity": {
+    "kind": "watching",
+    "name": "my stream",
+    "details": "Live now",
+    "state": "Come and say hello",
+    "large": {
+      "src": "art:streaming"
+    },
+    "timer": {
+      "type": "elapsed"
+    },
+    "buttons": [
+      {
+        "label": "Watch the stream",
+        "url": "https://www.twitch.tv/"
+      }
+    ]
+  }
+}

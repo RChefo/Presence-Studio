@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "meeting",
+  "name": "In a meeting",
+  "description": "Counts down to a time you set.",
+  "author": "Presence Studio",
+  "category": "productivity",
+  "tags": [
+    "call",
+    "busy"
+  ],
+  "icon": "coffee",
+  "activity": {
+    "details": "In a meeting",
+    "state": "Please do not disturb",
+    "large": {
+      "src": "art:working"
+    },
+    "timer": {
+      "type": "until",
+      "minute": 900
+    }
+  }
+}

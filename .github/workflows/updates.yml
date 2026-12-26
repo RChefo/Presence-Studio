@@ -1,0 +1,27 @@
+# Tells installed copies about a release as soon as a person publishes it, and takes that back when
+# the release is deleted. Both channels are files of the release "updates":
+#   https://github.com/<owner>/<name>/releases/download/updates/stable.json (or beta.json)
+name: Updates
+on:
+  release: { types: [published, edited, deleted] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: updates }
+
+jobs:
+  feed:
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { ref: "${{ github.event.repository.default_branch }}" }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=50" > releases.json
+          node website/feed.mjs releases.json out
+          gh release view updates > /dev/null 2>&1 || gh release create updates --prerelease --latest=false \
+            --title "Update files" --notes "Installed copies read these files to find new versions. There is nothing to download here."
+          gh release upload updates out/stable.json out/beta.json --clobber

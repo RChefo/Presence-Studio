@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "recording",
+  "name": "Recording",
+  "description": "Asks for quiet while you record.",
+  "author": "Presence Studio",
+  "category": "streaming",
+  "tags": [
+    "podcast",
+    "video"
+  ],
+  "icon": "microphone",
+  "activity": {
+    "details": "Recording",
+    "state": "Please do not call",
+    "large": {
+      "src": "art:streaming"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

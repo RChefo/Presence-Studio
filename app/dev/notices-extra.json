@@ -1,0 +1,4 @@
+[
+  { "name": "Archivo", "version": "variable, subset", "license": "OFL-1.1", "url": "https://github.com/Omnibus-Type/Archivo", "file": "licenses/Archivo-OFL.txt" },
+  { "name": "Noto Sans Arabic", "version": "variable, subset", "license": "OFL-1.1", "url": "https://github.com/notofonts/arabic", "file": "licenses/NotoSansArabic-OFL.txt" }
+]

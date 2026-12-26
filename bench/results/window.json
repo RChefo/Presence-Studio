@@ -1,0 +1,97 @@
+{
+ "exe_bytes": 5676032,
+ "first_open_ms": 604,
+ "open_2000_profiles_ms": 696,
+ "open_ms": {
+  "median": 530,
+  "max": 2286,
+  "runs": 11
+ },
+ "close_ms": {
+  "median": 289,
+  "max": 1571
+ },
+ "states": {
+  "window, nothing moves": {
+   "seconds": 15.0,
+   "processes": 7,
+   "threads": 181,
+   "handles": 3104,
+   "ws_mb": 369.98,
+   "ws_peak_mb": 371.17,
+   "private_ws_mb": 88.78,
+   "private_ws_peak_mb": 90.09,
+   "private_mb": 196.79,
+   "private_peak_mb": 198.34,
+   "private_growth_mb": -2.07,
+   "cpu_core_pct": 0.2256,
+   "cpu_core_peak_pct": 1.9568,
+   "cpu_seconds": 0.0,
+   "switches_per_s": 18.79,
+   "written_kb": 90.9
+  },
+  "window, minimised": {
+   "seconds": 7.5,
+   "processes": 7,
+   "threads": 190,
+   "handles": 3239,
+   "ws_mb": 373.12,
+   "ws_peak_mb": 379.52,
+   "private_ws_mb": 87.9,
+   "private_ws_peak_mb": 88.44,
+   "private_mb": 195.9,
+   "private_peak_mb": 196.4,
+   "private_growth_mb": -1.89,
+   "cpu_core_pct": 0.9774,
+   "cpu_core_peak_pct": 5.5951,
+   "cpu_seconds": 0.203,
+   "switches_per_s": 39.0,
+   "written_kb": 1.8
+  },
+  "window, running timer": {
+   "seconds": 15.0,
+   "processes": 7,
+   "threads": 191,
+   "handles": 3302,
+   "ws_mb": 385.7,
+   "ws_peak_mb": 386.93,
+   "private_ws_mb": 92.59,
+   "private_ws_peak_mb": 93.96,
+   "private_mb": 202.84,
+   "private_peak_mb": 205.28,
+   "private_growth_mb": -2.94,
+   "cpu_core_pct": 0.7557,
+   "cpu_core_peak_pct": 2.2261,
+   "cpu_seconds": 0.109,
+   "switches_per_s": 103.07,
+   "written_kb": 177.1
+  },
+  "window, 2000 profiles": {
+   "seconds": 7.5,
+   "processes": 7,
+   "threads": 191,
+   "handles": 3303,
+   "ws_mb": 383.23,
+   "ws_peak_mb": 384.95,
+   "private_ws_mb": 96.8,
+   "private_ws_peak_mb": 98.58,
+   "private_mb": 207.92,
+   "private_peak_mb": 211.11,
+   "private_growth_mb": -7.04,
+   "cpu_core_pct": 0.8793,
+   "cpu_core_peak_pct": 2.3118,
+   "cpu_seconds": 0.0,
+   "switches_per_s": 97.54,
+   "written_kb": 131.7
+  }
+ },
+ "engine_after_all": {
+  "opens": 13,
+  "private_before_mb": 2.13,
+  "private_after_mb": 3.11,
+  "handles_before": 160,
+  "handles_after": 161,
+  "threads_before": 8,
+  "threads_after": 7
+ }
+}

@@ -1,0 +1,70 @@
+Microsoft Windows 11 Enterprise Evaluation 10.0.26300
+files: 152
+
+== window
+ok    the old package installs on a clean Windows 
+ok    a profile, an automation, settings and a startup entry are there 
+ok    nothing newer 
+ok    GitHub does not answer 
+ok    a newer version is found 
+ok    with its changelog 
+ok    a package that was changed is refused 
+ok    and everything is as before 
+ok    an old version under a new number is refused 
+ok    and everything is as before 
+ok    progress is shown 0.022092310638059748
+ok    a download can be cancelled 
+ok    downloaded, although the connection broke on the way 
+ok    and only the rest was asked for again 
+ok    installed without a question 9.6 s with the download
+ok    the old engine and window are gone 
+ok    the window came back by itself and says so 
+ok    all programs are 0.1.1 0.1.1,0.1.1,0.1.1
+ok    Windows lists that version 0.1.1
+ok    profiles, automations, settings and the startup entry are the same 
+ok    the new engine shows the same activity with the time it had 
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+ok    one engine, one window and no updater are left presence-engine.exe,presence-studio.exe
+ok    the downloaded files are gone 
+all passed presence-engine.exe,presence-studio.exe
+
+== background
+ok    the engine looks for updates by itself after its start 20.3 s
+ok    and only the engine goes on presence-engine.exe
+     one look (median of 10): 84 ms, 62.5 ms of CPU, 13.5 MB at most
+ok    each of them asked the server 22 requests
+ok    nothing but the engine is left afterwards presence-engine.exe
+ok    the window knows the version that was found without it 
+ok    downloaded 
+ok    and installed 
+ok    the old programs are gone 
+ok    all programs are 0.2.0-beta.1 0.2.0-beta.1,0.2.0-beta.1,0.2.0-beta.1
+ok    Windows lists that version 0.2.0-beta.1
+ok    profiles, automations, settings and the startup entry are the same 
+ok    the new engine shows the same activity with the time it had 
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+all passed  lock,old,presence-updater.exe,setup.exe,user,window
+
+== mute
+ok    a profile, an automation, settings and a startup entry are there 
+ok    the package was downloaded 
+ok    the updater comes to an end 
+ok    the window says that the old version is back 
+ok    all programs are 0.1.0 0.1.0,0.1.0,0.1.0
+ok    Windows lists that version 0.1.0
+ok    profiles, automations, settings and the startup entry are the same 
+ok    the new engine shows the same activity with the time it had 
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+all passed presence-engine.exe,presence-studio.exe lock,old,presence-updater.exe,setup.exe,user,window
+
+== power
+power cut while the installer runs: presence-engine.exe old, presence-bridge.exe old, presence-studio.exe new
+after switching on: {"from":"0.1.0","to":"0.1.1","folder":"C:\\Users\\Docker\\AppData\\Local\\Presence Studio","tries":2,"starts":1,"saved":true,"started":false} presence-updater.exe
+ok    the update came to an end by itself after signing in 
+ok    all programs are 0.1.1 0.1.1,0.1.1,0.1.1
+ok    Windows lists that version 0.1.1
+ok    profiles, automations, settings and the startup entry are the same 
+ok    the new engine shows the same activity with the time it had 
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+ok    nothing is left to run at the next sign-in 
+all passed presence-engine.exe,presence-studio.exe

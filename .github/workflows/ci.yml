@@ -1,0 +1,83 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { version: 12 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev librsvg2-dev dbus xvfb openbox
+      - run: rustup component add clippy rustfmt
+      - run: pnpm install --frozen-lockfile
+      - name: Types for the interface
+        run: cargo test -q --locked -p presence-core --features ts
+      - run: node scripts/check-names.mjs
+      - run: cargo fmt --all --check
+      - run: pnpm --dir app build
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Rust tests
+        if: runner.os != 'Linux'
+        run: cargo test --workspace --locked
+      - name: Rust tests with a display and a message bus
+        if: runner.os == 'Linux'
+        run: dbus-run-session -- xvfb-run -a cargo test --workspace --locked
+      - run: pnpm --dir app test
+      - name: Interface against a real engine
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          cargo build --locked -p presence-engine
+          cargo build --locked -p presence-discord --example mock
+          pnpm --dir app e2e
+          pnpm --dir app exec playwright install webkit
+          PS_BROWSER=webkit pnpm --dir app e2e # the engine of the window on macOS and Linux
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure() && runner.os == 'Windows'
+        with: { name: e2e, path: target/e2e/results, if-no-files-found: ignore }
+
+  extensions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { version: 12 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: |
+          for d in vscode browser; do
+            (cd "extensions/$d" && npx tsc --noEmit && node --test "test/*.test.ts" && node build.mjs --package)
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: extensions, path: dist/extensions }
+
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with: { version: 12 }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: node website/build.mjs && node --test website/feed.test.mjs
+      - run: pnpm --dir app exec playwright install --with-deps chromium && node app/dev/site-check.mjs

@@ -1,0 +1,70 @@
+== deb
+ok    the engine of 0.1.0 runs 
+ok    the check without a window finds the new version 
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.1 and knows how the update went 
+ok    the old engine and window are gone, and a new window is open 
+ok    it says that it worked 
+ok    the programs are 0.1.1 
+ok    profiles, automations and settings are the same 
+ok    the same activity is shown with the time it had 
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder 
+ok    nor an engine that hangs 
+ok    and all of it quits 
+all passed
+== appimage
+ok    the engine of 0.1.0 runs 
+ok    the check without a window finds the new version 
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.1 and knows how the update went 
+ok    the old engine and window are gone, and a new window is open 
+ok    it says that it worked 
+ok    the programs are 0.1.1 
+ok    profiles, automations and settings are the same 
+ok    the same activity is shown with the time it had 
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder 
+ok    nor an engine that hangs 
+ok    and all of it quits 
+all passed
+== appimage-broken
+ok    the engine of 0.1.0 runs 
+ok    the check without a window finds the new version 
+ok    and leaves only the engine presence-engine
+ok    the package was downloaded and given up 
+ok    the old engine and window simply go on presence-engine,presence-studio
+ok    the activity was never interrupted and the file is the same 
+ok    and all of it quits 
+all passed
+== appimage-mute
+ok    the engine of 0.1.0 runs 
+ok    the check without a window finds the new version 
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.0 and knows how the update went 
+ok    it says that the old version is back 
+ok    the programs are 0.1.0 
+ok    profiles, automations and settings are the same 
+ok    the same activity is shown with the time it had 
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder 
+ok    nor an engine that hangs 
+ok    and all of it quits 
+all passed
+== rpm
+ok    the engine of 0.1.0 runs 
+ok    the check without a window finds the new version 
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.1 and knows how the update went 
+ok    the old engine and window are gone, and a new window is open 
+ok    it says that it worked 
+ok    the programs are 0.1.1 
+ok    profiles, automations and settings are the same 
+ok    the same activity is shown with the time it had 
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder 
+ok    nor an engine that hangs 
+ok    and all of it quits 
+ok    the system lists the new version 
+     asked for the password for: rpm -U /tmp/tauri_rpm_updateb4nyBm/package.rpm
+all passed

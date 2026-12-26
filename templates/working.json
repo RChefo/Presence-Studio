@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "working",
+  "name": "Working",
+  "description": "Busy, without saying with what.",
+  "author": "Presence Studio",
+  "category": "productivity",
+  "tags": [
+    "work",
+    "busy",
+    "office"
+  ],
+  "icon": "working",
+  "activity": {
+    "details": "At work",
+    "state": "Replies may take a while",
+    "large": {
+      "src": "art:working"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

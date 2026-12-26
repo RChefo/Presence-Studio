@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "reading",
+  "name": "Reading",
+  "description": "The book you are reading.",
+  "author": "Presence Studio",
+  "category": "studying",
+  "tags": [
+    "book"
+  ],
+  "icon": "reading",
+  "subject": "A good book",
+  "activity": {
+    "details": "Reading {activity|a book}",
+    "large": {
+      "src": "art:reading"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

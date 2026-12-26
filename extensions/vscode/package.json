@@ -1,0 +1,66 @@
+{
+  "name": "presence-studio",
+  "displayName": "%name%",
+  "description": "%description%",
+  "version": "0.1.0",
+  "publisher": "rchefo",
+  "license": "MIT OR Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RChefo/Presence-Studio.git",
+    "directory": "extensions/vscode"
+  },
+  "categories": ["Other"],
+  "keywords": ["presence", "status", "activity"],
+  "icon": "icon.png",
+  "private": true,
+  "engines": { "vscode": "^1.80.0" },
+  "extensionKind": ["ui"],
+  "main": "./out/extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "commands": [
+      { "command": "presenceStudio.pause", "title": "%pause%", "category": "%name%", "enablement": "!config.presenceStudio.paused" },
+      { "command": "presenceStudio.resume", "title": "%resume%", "category": "%name%", "enablement": "config.presenceStudio.paused" }
+    ],
+    "configuration": {
+      "title": "%name%",
+      "properties": {
+        "presenceStudio.paused": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "ignoreSync": true,
+          "markdownDescription": "%setting.paused%"
+        },
+        "presenceStudio.excludedWorkspaces": {
+          "type": "array",
+          "items": { "type": "string" },
+          "uniqueItems": true,
+          "default": [],
+          "scope": "application",
+          "markdownDescription": "%setting.excluded%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --no-warnings --test \"test/*.test.ts\" \"../shared/*.test.ts\"",
+    "test:e2e": "node build.mjs && node test/e2e/run.ts",
+    "package": "node build.mjs --package"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/vscode": "1.80.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}

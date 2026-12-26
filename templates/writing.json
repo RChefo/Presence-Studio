@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "writing",
+  "name": "Writing",
+  "description": "For documents, notes and long texts.",
+  "author": "Presence Studio",
+  "category": "productivity",
+  "tags": [
+    "word",
+    "notes",
+    "text"
+  ],
+  "icon": "ruler",
+  "activity": {
+    "details": "Writing {activity|something}",
+    "state": "One word after another",
+    "large": {
+      "src": "art:reading"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

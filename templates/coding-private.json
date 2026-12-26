@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "coding-private",
+  "name": "Quiet coding",
+  "description": "Says that you are coding and nothing else.",
+  "author": "Presence Studio",
+  "category": "programming",
+  "tags": [
+    "code",
+    "private"
+  ],
+  "icon": "code",
+  "activity": {
+    "details": "Coding",
+    "state": "Please message me later",
+    "large": {
+      "src": "art:coding"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

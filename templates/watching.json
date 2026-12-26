@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "watching",
+  "name": "Watching",
+  "description": "A film or a series of your choice.",
+  "author": "Presence Studio",
+  "category": "entertainment",
+  "tags": [
+    "film",
+    "movie",
+    "series"
+  ],
+  "icon": "watching",
+  "subject": "A film",
+  "activity": {
+    "kind": "watching",
+    "name": "{activity|a film}",
+    "details": "No spoilers, please",
+    "large": {
+      "src": "art:watching"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

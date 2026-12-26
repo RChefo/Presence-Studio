@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "modelling",
+  "name": "3D work",
+  "description": "For modelling, animation and rendering.",
+  "author": "Presence Studio",
+  "category": "design",
+  "tags": [
+    "blender",
+    "render"
+  ],
+  "icon": "cube",
+  "needs": [
+    "detection"
+  ],
+  "activity": {
+    "name": "{application|3D work}",
+    "details": "Modelling",
+    "state": "Rendering takes a while",
+    "large": {
+      "src": "art:designing"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

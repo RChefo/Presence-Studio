@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "id": "making-music",
+  "name": "Making music",
+  "description": "For practice, recording and production.",
+  "author": "Presence Studio",
+  "category": "music",
+  "tags": [
+    "guitar",
+    "producer",
+    "daw"
+  ],
+  "icon": "guitar",
+  "activity": {
+    "details": "Making music",
+    "state": "In the studio",
+    "large": {
+      "src": "art:music"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

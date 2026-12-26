@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "id": "designing",
+  "name": "Designing",
+  "description": "The design tool you have open.",
+  "author": "Presence Studio",
+  "category": "design",
+  "tags": [
+    "figma",
+    "photoshop"
+  ],
+  "icon": "designing",
+  "needs": [
+    "detection"
+  ],
+  "activity": {
+    "name": "{application|Design work}",
+    "details": "Designing",
+    "state": "Moving things by one pixel",
+    "large": {
+      "src": "art:designing",
+      "text": "{application|Design work}"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

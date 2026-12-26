@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Presence Studio</title>
+    <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" defer></script>
+  </head>
+  <body>
+    <h1 data-text="name"></h1>
+
+    <section id="status" role="status">
+      <span class="dot" aria-hidden="true"></span>
+      <strong id="status-title"></strong>
+      <p id="status-detail"></p>
+    </section>
+
+    <section aria-labelledby="site-heading">
+      <h2 id="site-heading" data-text="site"></h2>
+      <label id="site-row" class="row" hidden>
+        <bdi id="site-name"></bdi>
+        <input id="site-switch" type="checkbox" role="switch" aria-describedby="site-note">
+      </label>
+      <p id="site-note"></p>
+    </section>
+
+    <section aria-labelledby="sent-heading">
+      <h2 id="sent-heading" data-text="sent"></h2>
+      <dl id="sent"></dl>
+      <p id="sent-nothing" data-text="sent_nothing"></p>
+    </section>
+
+    <section>
+      <label class="row">
+        <span data-text="pause"></span>
+        <input id="pause" type="checkbox" role="switch">
+      </label>
+    </section>
+  </body>
+</html>

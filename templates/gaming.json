@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "id": "gaming",
+  "name": "Gaming",
+  "description": "Any game that Discord does not show by itself.",
+  "author": "Presence Studio",
+  "category": "gaming",
+  "tags": [
+    "game",
+    "play"
+  ],
+  "icon": "gaming",
+  "needs": [
+    "detection"
+  ],
+  "activity": {
+    "name": "{application|A game}",
+    "details": "Playing now",
+    "large": {
+      "src": "art:gaming",
+      "text": "{application|A game}"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

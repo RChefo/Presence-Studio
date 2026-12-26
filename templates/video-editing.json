@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "id": "video-editing",
+  "name": "Video editing",
+  "description": "For cutting, colour and sound.",
+  "author": "Presence Studio",
+  "category": "design",
+  "tags": [
+    "premiere",
+    "resolve"
+  ],
+  "icon": "film",
+  "needs": [
+    "detection"
+  ],
+  "activity": {
+    "name": "{application|Video editing}",
+    "details": "Cutting a video",
+    "large": {
+      "src": "art:streaming"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

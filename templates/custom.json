@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "id": "custom",
+  "name": "Personal card",
+  "description": "Your name, what you do and two links.",
+  "author": "Presence Studio",
+  "category": "personal",
+  "tags": [
+    "portfolio",
+    "links",
+    "brand"
+  ],
+  "icon": "custom",
+  "activity": {
+    "details": "What I do",
+    "state": "Say hello",
+    "large": {
+      "src": "art:custom"
+    },
+    "buttons": [
+      {
+        "label": "Website",
+        "url": "https://example.com"
+      },
+      {
+        "label": "Contact",
+        "url": "https://example.com/contact"
+      }
+    ]
+  }
+}

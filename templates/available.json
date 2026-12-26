@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "available",
+  "name": "Free to talk",
+  "description": "An invitation to write to you.",
+  "author": "Presence Studio",
+  "category": "personal",
+  "tags": [
+    "chat",
+    "free"
+  ],
+  "icon": "heart",
+  "activity": {
+    "details": "Around and free to talk",
+    "state": "{weekday}, {time}",
+    "large": {
+      "src": "art:custom"
+    }
+  }
+}

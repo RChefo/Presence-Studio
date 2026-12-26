@@ -1,0 +1,21 @@
+[package]
+name = "presence-core"
+description = "Platform-independent model and decision logic for Presence Studio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+ts-rs = { version = "12", optional = true }
+
+[features]
+# Generates the TypeScript types used by the interface: `cargo test -p presence-core --features ts`
+ts = ["dep:ts-rs"]
+
+[lints]
+workspace = true

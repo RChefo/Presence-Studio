@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "id": "cooking",
+  "name": "Cooking",
+  "description": "Something is on the stove.",
+  "author": "Presence Studio",
+  "category": "entertainment",
+  "tags": [
+    "food",
+    "kitchen"
+  ],
+  "icon": "cooking",
+  "activity": {
+    "details": "Cooking",
+    "state": "Dinner is nearly ready",
+    "large": {
+      "src": "art:custom"
+    },
+    "timer": {
+      "type": "elapsed"
+    }
+  }
+}

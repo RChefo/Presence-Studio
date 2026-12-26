@@ -1,0 +1,7 @@
+{
+  "name": "@presence-studio/website",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "marked": "^18.0.0" }
+}

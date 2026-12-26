@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "id": "away",
+  "name": "Away",
+  "description": "For when you leave the computer on.",
+  "author": "Presence Studio",
+  "category": "personal",
+  "tags": [
+    "afk",
+    "sleep"
+  ],
+  "icon": "moon",
+  "activity": {
+    "details": "Away from the computer",
+    "state": "Back tomorrow",
+    "large": {
+      "src": "art:custom"
+    }
+  }
+}

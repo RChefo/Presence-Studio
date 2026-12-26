@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/bridge", "crates/core", "crates/discord", "crates/engine", "crates/link", "crates/platform", "app/src-tauri"]
+exclude = ["prototypes"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/RChefo/Presence-Studio"
+publish = false
+
+[workspace.dependencies]
+presence-core = { path = "crates/core" }
+presence-link = { path = "crates/link" }
+presence-platform = { path = "crates/platform" }
+presence-discord = { path = "crates/discord" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows-sys = "0.61"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+# Iteration-friendly release build. `dist` is what ships.
+[profile.release]
+opt-level = "s"
+lto = "thin"
+panic = "abort"
+strip = "debuginfo"
+
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+strip = true

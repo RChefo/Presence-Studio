@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "browsing-video",
+  "name": "Video in the browser",
+  "description": "The page and the video from sites you allow.",
+  "author": "Presence Studio",
+  "category": "entertainment",
+  "tags": [
+    "youtube",
+    "video"
+  ],
+  "icon": "television",
+  "needs": [
+    "browser",
+    "media"
+  ],
+  "activity": {
+    "kind": "watching",
+    "name": "{website|a video}",
+    "details": "{track|Something good}",
+    "state": "{artist|}",
+    "large": {
+      "src": "art:watching"
+    },
+    "timer": {
+      "type": "playback"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "presence-studio-browser",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:e2e": "node test/e2e/run.ts",
+    "test:firefox": "node test/e2e/firefox.ts",
+    "package": "node build.mjs --package"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}
