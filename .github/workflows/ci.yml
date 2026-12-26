@@ -39,10 +39,10 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Rust tests
         if: runner.os != 'Linux'
-        run: cargo test --workspace --locked
+        run: cargo test --workspace --locked --no-fail-fast
       - name: Rust tests with a display and a message bus
         if: runner.os == 'Linux'
-        run: dbus-run-session -- xvfb-run -a cargo test --workspace --locked
+        run: dbus-run-session -- xvfb-run -a cargo test --workspace --locked --no-fail-fast
       - run: pnpm --dir app test
       - name: Interface against a real engine
         if: runner.os == 'Windows'

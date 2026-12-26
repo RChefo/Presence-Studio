@@ -109,10 +109,11 @@ mod tests {
         assert!(!enabled());
         #[cfg(windows)]
         {
-            let key = windows_registry::CURRENT_USER
+            // A new account does not have this key yet, and then nothing can be left in it.
+            let left = windows_registry::CURRENT_USER
                 .open(super::APPROVED)
-                .unwrap();
-            assert!(key.get_value(&name.0).is_err(), "nothing may stay behind");
+                .and_then(|key| key.get_value(&name.0));
+            assert!(left.is_err(), "nothing may stay behind");
         }
     }
 }

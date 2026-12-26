@@ -148,16 +148,28 @@ mod tests {
     use std::{fs, thread, time::Instant};
 
     #[test]
-    fn wakes_for_a_new_and_for_a_rewritten_file_and_gives_up_in_time() {
+    fn wakes_for_a_new_and_for_a_replaced_file_and_gives_up_in_time() {
         let dir = std::env::temp_dir().join(format!("ps-bridge-watch-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let file = dir.join("endpoint");
-        for _ in 0..2 {
+        // The engine puts a finished file in place. macOS does not report one that is rewritten.
+        let rounds: &[bool] = if cfg!(target_os = "macos") {
+            &[true, true]
+        } else {
+            &[true, true, false]
+        };
+        for &replace in rounds {
             let watch = Watch::new(&dir).unwrap();
             let f = file.clone();
             let writer = thread::spawn(move || {
                 thread::sleep(Duration::from_millis(100));
-                fs::write(f, "x").unwrap();
+                if replace {
+                    let new = f.with_extension("new");
+                    fs::write(&new, "x").unwrap();
+                    fs::rename(new, f).unwrap();
+                } else {
+                    fs::write(f, "x").unwrap();
+                }
             });
             let start = Instant::now();
             watch.wait(Duration::from_secs(20));
