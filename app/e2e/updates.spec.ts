@@ -80,7 +80,9 @@ test("an update is announced on every page with its changelog, and installs with
   await expect(page.getByText(/Installing the update/)).toBeVisible();
   await expect(button(page, "Cancel")).toHaveCount(0);
   await answer(page, "install_update", "refused by the test", true);
-  await expect(page.getByText("The update failed. Nothing changed.")).toBeVisible();
+  const failed = "The update failed. Nothing changed.";
+  await expect(page.getByRole("region", { name: "Updates" }).getByText(failed)).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: failed })).toHaveCount(1); // for screen readers
   await button(page, "Try again").click();
   expect(await sent(page, "install_update")).toBe(3);
 });
