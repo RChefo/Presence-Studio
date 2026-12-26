@@ -3,6 +3,9 @@
 // Builds installers of several versions from a copy of the source, in which only the version number
 // differs, plus one that installs fine and then does not work. They carry the real address of the
 // feed on GitHub and a key that is made here and thrown away. Everything stays in target/upgrade.
+//
+// With PRESENCE_STUDIO_UPDATE_KEY they trust that public key instead, like the packages of a release.
+// They are not signed then: the private half does not belong into a build. Sign them afterwards.
 import { execFileSync, execSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
@@ -17,8 +20,9 @@ const tauri = (...args) => run(process.execPath, [join(root, "app/node_modules/@
 
 mkdirSync(packages, { recursive: true });
 const key = join(out, "throwaway.key");
-if (!existsSync(key)) tauri("signer", "generate", "--ci", "-w", key, "-p", "test");
-const env = {
+const real = process.env.PRESENCE_STUDIO_UPDATE_KEY;
+if (!real && !existsSync(key)) tauri("signer", "generate", "--ci", "-w", key, "-p", "test");
+const env = real ? {} : {
   TAURI_SIGNING_PRIVATE_KEY: readFileSync(key, "utf8").trim(),
   TAURI_SIGNING_PRIVATE_KEY_PASSWORD: "test",
   PRESENCE_STUDIO_UPDATE_KEY: readFileSync(`${key}.pub`, "utf8").trim(),
@@ -68,7 +72,7 @@ fn main() { if std::env::args().nth(1).as_deref() == Some("--version") { println
     run(process.execPath, ["node_modules/@tauri-apps/cli/tauri.js", "build", "--ci", "--bundles", "nsis", "--config", "src-tauri/tauri.package.json", "--", "--locked", "--profile", "dist"], join(src, "app"), env);
     const mute = join(packages, "mute_x64-setup.exe");
     cpSync(join(bundles, "nsis", readdirSync(join(bundles, "nsis")).find((f) => f.endsWith("-setup.exe"))), mute);
-    tauri("signer", "sign", "-f", key, "-p", "test", "--app-version", version, mute);
+    if (!real) tauri("signer", "sign", "-f", key, "-p", "test", "--app-version", version, mute);
   }
 }
 console.log(readdirSync(packages).join("\n"));

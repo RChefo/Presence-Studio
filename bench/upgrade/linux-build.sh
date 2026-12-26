@@ -9,7 +9,7 @@ export APPIMAGE_EXTRACT_AND_RUN=1 CI=1
 pnpm install --frozen-lockfile >/dev/null
 cargo test -q --locked -p presence-core --features ts >/dev/null
 mkdir -p target/upgrade
-cp /up/throwaway.key /up/throwaway.key.pub target/upgrade/
+[ -n "$PRESENCE_STUDIO_UPDATE_KEY" ] || cp /up/throwaway.key /up/throwaway.key.pub target/upgrade/
 node bench/upgrade/build.mjs "${OLD:-0.1.0}" "${NEW:-0.1.1}"
 cargo build -q -p presence-discord --example mock
 cp target/debug/examples/mock /up/mock-linux
@@ -23,5 +23,5 @@ cat > /up/packages/mute.AppImage <<END
 [ "\$2" = --quit ] && exit
 sleep 600
 END
-for f in broken mute; do node node_modules/@tauri-apps/cli/tauri.js signer sign -f /up/throwaway.key -p test --app-version "${NEW:-0.1.1}" /up/packages/$f.AppImage >/dev/null; done
+[ -n "$PRESENCE_STUDIO_UPDATE_KEY" ] || for f in broken mute; do node node_modules/@tauri-apps/cli/tauri.js signer sign -f /up/throwaway.key -p test --app-version "${NEW:-0.1.1}" /up/packages/$f.AppImage >/dev/null; done
 ls -l /up/packages

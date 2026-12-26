@@ -10,6 +10,7 @@ import { appendFileSync, chmodSync, copyFileSync, cpSync, existsSync, mkdirSync,
 import { createConnection } from "node:net";
 import { join } from "node:path";
 
+const [was, next] = [process.env.OLD ?? "0.1.0", process.env.NEW ?? "0.1.1"];
 const sh = (c) => execFileSync("sh", ["-c", c], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 const quiet = (c) => {
   try {
@@ -30,7 +31,7 @@ if (process.getuid() === 0) {
   sh("gcc -o /srv/as-root /tmp/r.c; chmod 4755 /srv/as-root; chmod 755 /usr/local/bin/pkexec");
   spawn("node", ["/t/server.mjs", "/srv/kit"], { stdio: "ignore" });
   spawn("Xvfb", [":7", "-screen", "0", "1280x800x24", "-nolisten", "tcp"], { stdio: "ignore" });
-  sh(fedora ? "rpm -i /srv/kit/*-0.1.0-*.rpm" : "dpkg -i /srv/kit/*_0.1.0_*.deb");
+  sh(fedora ? `rpm -i /srv/kit/*-${was}-*.rpm` : `dpkg -i /srv/kit/*_${was}_*.deb`);
   const child = spawn("su", ["tester", "-c", `DISPLAY=:7 XDG_RUNTIME_DIR=/tmp/rt WEBKIT_DISABLE_COMPOSITING_MODE=1 PRESENCE_STUDIO_DISCORD=/tmp/rt/discord APPIMAGE_EXTRACT_AND_RUN=1 dbus-run-session -- node /t/linux.mjs ${process.argv.slice(2).join(" ")}`], { stdio: "inherit" });
   child.once("exit", (code) => process.exit(code ?? 1));
 } else await test();
@@ -92,11 +93,11 @@ async function test() {
 
   /** One package: `run` starts the interface, `engine` the engine. */
   const wanted = process.argv.slice(2);
-  async function upgrade(kind, { old, next, run, engine, ends, untouched }) {
+  async function upgrade(kind, { old, file: offered, run, engine, ends, untouched }) {
     if (wanted.length && !wanted.includes(kind)) return;
     console.log(`\n== ${kind}`);
     rmSync(data, { recursive: true, force: true });
-    mode({ stable: next, speed: 20_000_000, claim: "0.1.1" });
+    mode({ stable: offered, speed: 20_000_000, claim: next });
     spawn(engine[0], [...engine.slice(1), "--background"], { stdio: "ignore", detached: true }).unref();
     check(await until(async () => (await load())?.state.version === old), `the engine of ${old} runs`);
     const { settings } = await load();
@@ -111,7 +112,7 @@ async function test() {
     const { times } = said();
 
     execFileSync(run[0], [...run.slice(1), "--check-updates"], { stdio: "ignore" });
-    check((await load()).state.update?.version === "0.1.1", "the check without a window finds the new version");
+    check((await load()).state.update?.version === next, "the check without a window finds the new version");
     check(!window() && names() === "presence-engine", "and leaves only the engine", names());
     spawn(run[0], [...run.slice(1), "--page", "updates"], { stdio: "ignore", detached: true }).unref();
     await until(window);
@@ -133,8 +134,8 @@ async function test() {
       execFileSync(engine[0], [...engine.slice(1), "--quit"], { stdio: "ignore" });
       return check(await until(() => processes().length === 0), "and all of it quits", names());
     }
-    const want = ends ?? "0.1.1";
-    check(await until(async () => { const s = (await load())?.state; return s?.version === want && s.finishedUpdate?.version === "0.1.1"; }, 90000), `the engine is ${want} and knows how the update went`);
+    const want = ends ?? next;
+    check(await until(async () => { const s = (await load())?.state; return s?.version === want && s.finishedUpdate?.version === next; }, 90000), `the engine is ${want} and knows how the update went`);
     if (!ends) check(await until(() => window() && !processes().some((x) => first.includes(x.pid))), "the old engine and window are gone, and a new window is open");
     await sleep(3500);
     shot(`${kind}-3`);
@@ -152,24 +153,24 @@ async function test() {
     check(await until(() => processes().length === 0), "and all of it quits", names());
   }
 
-  const file = (end) => readdirSync(kit).find((f) => /[_-]0\.1\.1[_-]/.test(f) && f.endsWith(end));
+  const file = (end) => readdirSync(kit).find((f) => new RegExp(`[_-]${next.replaceAll(".", "\\.")}[_-]`).test(f) && f.endsWith(end));
   const image = join(home, "app.AppImage");
   const putImage = () => {
-    cpSync(join(kit, readdirSync(kit).find((f) => f.includes("_0.1.0_") && f.endsWith(".AppImage"))), image);
+    cpSync(join(kit, readdirSync(kit).find((f) => f.includes(`_${was}_`) && f.endsWith(".AppImage"))), image);
     chmodSync(image, 0o755);
   };
   mkdirSync(home, { recursive: true });
   try {
-    await upgrade("deb", { old: "0.1.0", next: file(".deb"), run: ["presence-studio"], engine: ["presence-engine"] });
-    await upgrade("rpm", { old: "0.1.0", next: file(".rpm"), run: ["presence-studio"], engine: ["presence-engine"] });
-    if (existsSync("/etc/fedora-release")) check(sh("rpm -q --qf '%{version}' presence-studio") === "0.1.1", "the system lists the new version");
+    await upgrade("deb", { old: was, file: file(".deb"), run: ["presence-studio"], engine: ["presence-engine"] });
+    await upgrade("rpm", { old: was, file: file(".rpm"), run: ["presence-studio"], engine: ["presence-engine"] });
+    if (existsSync("/etc/fedora-release")) check(sh("rpm -q --qf '%{version}' presence-studio") === next, "the system lists the new version");
     console.log("     asked for the password for:", quiet(`cat ${kit}/pkexec.txt`));
     putImage();
-    await upgrade("appimage", { old: "0.1.0", next: file(".AppImage"), run: [image], engine: [image, "--engine"] });
+    await upgrade("appimage", { old: was, file: file(".AppImage"), run: [image], engine: [image, "--engine"] });
     putImage();
-    await upgrade("appimage-broken", { old: "0.1.0", next: "broken.AppImage", run: [image], engine: [image, "--engine"], untouched: readFileSync(image) });
+    await upgrade("appimage-broken", { old: was, file: "broken.AppImage", run: [image], engine: [image, "--engine"], untouched: readFileSync(image) });
     putImage();
-    await upgrade("appimage-mute", { old: "0.1.0", next: "mute.AppImage", run: [image], engine: [image, "--engine"], ends: "0.1.0" });
+    await upgrade("appimage-mute", { old: was, file: "mute.AppImage", run: [image], engine: [image, "--engine"], ends: was });
   } catch (e) {
     check(false, e.message.slice(0, 1000));
     shot("failed");

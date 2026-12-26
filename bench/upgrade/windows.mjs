@@ -1,5 +1,5 @@
 // The upgrade test itself. Runs inside the test machine as the signed-in user, started by run.mjs:
-//   node windows.mjs <phase>
+//   node windows.mjs <phase> [old version] [new version] [version of the beta channel]
 //
 // It installs the old package, uses the app the way a person does, lets it update itself from the
 // stand-in for GitHub, and looks at what is there afterwards.
@@ -9,7 +9,7 @@ import { connect, createConnection } from "node:net";
 import { join } from "node:path";
 import { chromium } from "./playwright-core/index.mjs";
 
-const [phase] = process.argv.slice(2);
+const [phase, was = "0.1.0", next = "0.1.1", early = "0.2.0-beta.1"] = process.argv.slice(2);
 const here = import.meta.dirname;
 const packages = join(here, "packages");
 const local = process.env.LOCALAPPDATA;
@@ -17,9 +17,8 @@ const app = join(local, "Presence Studio");
 const data = join(local, "io.github.rchefo.presence-studio");
 const engine = join(app, "presence-engine.exe");
 const studio = join(app, "presence-studio.exe");
-const OLD = "Presence Studio_0.1.0_x64-setup.exe";
-const NEW = "Presence Studio_0.1.1_x64-setup.exe";
-const BETA = "Presence Studio_0.2.0-beta.1_x64-setup.exe";
+const setup = (version) => `Presence Studio_${version}_x64-setup.exe`;
+const [OLD, NEW, BETA] = [was, next, early].map(setup);
 const RUN = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 
 let bad = 0;
@@ -145,7 +144,7 @@ const phases = {
   async window() {
     mode({});
     await fresh();
-    check(same(version(), Array(3).fill("0.1.0")), "the old package installs on a clean Windows");
+    check(same(version(), Array(3).fill(was)), "the old package installs on a clean Windows");
     const page = await setUp();
     const nav = page.getByRole("button", { name: "Updates", exact: true });
     await nav.click();
@@ -163,10 +162,10 @@ const phases = {
       mode({ stable: NEW, ...m });
       await page.getByRole("button", { name: /^(Update now|Try again)$/ }).first().click();
       check(await text(page, "The update failed. Nothing changed."), what);
-      check(same(version(), Array(3).fill("0.1.0")) && names().includes("presence-engine.exe"), "and everything is as before");
+      check(same(version(), Array(3).fill(was)) && names().includes("presence-engine.exe"), "and everything is as before");
     };
     await failed({ fault: "changed" }, "a package that was changed is refused");
-    await failed({ stable: OLD, claim: "0.1.1" }, "an old version under a new number is refused");
+    await failed({ stable: OLD, claim: next }, "an old version under a new number is refused");
 
     // Cancel in the middle, then for real with a connection that breaks on the way.
     mode({ stable: NEW, speed: 400_000 });
@@ -188,8 +187,8 @@ const phases = {
     check(await until(() => !existsSync(join(data, "update/plan.json")), 120000), "installed without a question", `${((Date.now() - began) / 1000).toFixed(1)} s with the download`);
     check(await gone(old), "the old engine and window are gone");
     const again = await attach();
-    check(await text(again, "Updated to 0.1.1"), "the window came back by itself and says so");
-    await expectVersion("0.1.1", before, activity, times);
+    check(await text(again, `Updated to ${next}`), "the window came back by itself and says so");
+    await expectVersion(next, before, activity, times);
     await until(() => !existsSync(join(data, "update")), 30000);
     check(names() === "presence-engine.exe,presence-studio.exe", "one engine, one window and no updater are left", names());
     check(!existsSync(join(data, "update")), "the downloaded files are gone");
@@ -214,7 +213,7 @@ const phases = {
     await phases.cost();
     start(["--page", "updates"]);
     const page = await attach();
-    check(await text(page, "0.2.0-beta.1"), "the window knows the version that was found without it");
+    check(await text(page, early), "the window knows the version that was found without it");
     await until(() => /\{[^\n]*\n?$/.test(discord()));
     const activity = lastActivity();
     const { times } = shown();
@@ -223,7 +222,7 @@ const phases = {
     check(await until(() => existsSync(join(data, "update/plan.json")), 60000), "downloaded");
     check(await until(() => !existsSync(join(data, "update/plan.json")), 120000), "and installed");
     check(await gone(old), "the old programs are gone");
-    await expectVersion("0.2.0-beta.1", before, activity, times);
+    await expectVersion(early, before, activity, times);
     await quit();
   },
 
@@ -239,7 +238,7 @@ const phases = {
 
   /** A new version whose engine never answers. */
   async mute() {
-    mode({ stable: "mute_x64-setup.exe", claim: "0.1.1" });
+    mode({ stable: "mute_x64-setup.exe", claim: next });
     await fresh();
     const page = await setUp();
     await page.getByRole("button", { name: "Updates", exact: true }).click();
@@ -251,8 +250,8 @@ const phases = {
     check(await until(() => existsSync(join(data, "update/plan.json")), 60000), "the package was downloaded");
     check(await until(() => !existsSync(join(data, "update/plan.json")), 180000), "the updater comes to an end");
     const again = await attach();
-    check(await text(again, /Couldn’t install 0.1.1/), "the window says that the old version is back");
-    await expectVersion("0.1.0", before, activity, times);
+    check(await text(again, `Couldn’t install ${next}`), "the window says that the old version is back");
+    await expectVersion(was, before, activity, times);
   },
 
   /** Up to the moment in which the host cuts the power. */
@@ -287,7 +286,7 @@ const phases = {
     console.log("     after switching on:", existsSync(join(data, "update/plan.json")) ? readFileSync(join(data, "update/plan.json"), "utf8") : "no plan", names());
     check(await until(() => !existsSync(join(data, "update/plan.json")), 180000), "the update came to an end by itself after signing in");
     await until(() => existsSync(join(data, "endpoint")), 30000);
-    await expectVersion("0.1.1", before, activity);
+    await expectVersion(next, before, activity);
     check(!reg("query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce").includes("Presence Studio"), "nothing is left to run at the next sign-in");
   },
 };

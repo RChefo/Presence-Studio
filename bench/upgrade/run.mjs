@@ -1,4 +1,5 @@
 // A complete real upgrade in a Windows of its own: node bench/upgrade/run.mjs [phase…]
+// Versions other than those of build.mjs: OLD, NEW and BETA in the environment.
 //
 // Needs the packages of build.mjs and the test machine: a container of dockurr/windows named ps-win,
 // whose folder target/vm/shared is watched by agent.ps1 inside (machine/ has the files for it and the
@@ -43,11 +44,12 @@ Start-Process "$box\\mock.exe" -ArgumentList '\\\\.\\pipe\\ps-upgrade' -WindowSt
 Start-Process $node -ArgumentList "$box\\server.mjs $box\\packages" -WindowStyle Hidden
 Start-Sleep 1
 `;
-const phase = (name) => `${environment}${box}& $node "$box\\windows.mjs" ${name}\nexit $LASTEXITCODE\n`;
+const versions = [process.env.OLD ?? "0.1.0", process.env.NEW ?? "0.1.1", process.env.BETA ?? "0.2.0-beta.1"].join(" ");
+const phase = (name) => `${environment}${box}& $node "$box\\windows.mjs" ${name} ${versions}\nexit $LASTEXITCODE\n`;
 
 async function prepare() {
   const signed = readdirSync(join(up, "packages")).filter((n) => n.endsWith("-setup.exe.sig"));
-  if (signed.length < 4) throw new Error("run build.mjs first");
+  if (signed.length < 3) throw new Error("run build.mjs first");
   rmSync(kit, { recursive: true, force: true });
   mkdirSync(kit, { recursive: true });
   cpSync(process.execPath, join(kit, "node.exe"));

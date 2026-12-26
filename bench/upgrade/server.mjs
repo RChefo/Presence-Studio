@@ -8,7 +8,7 @@
 //                  | "stall" (nothing more comes after the middle, once)
 //   speed          bytes per second
 // Like GitHub, it sends downloads on to another host name.
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:https";
 import { join } from "node:path";
 
@@ -31,6 +31,8 @@ createServer({ cert: readFileSync(join(folder, "server.pem")), key: readFileSync
   if (channel) {
     const file = m[channel];
     if (!file) return a.end(JSON.stringify({ version: "0.0.0", notes: "", platforms: {} }));
+    // The feed of a real release, as its workflow writes it.
+    if (existsSync(join(folder, `${file}.json`)) && !m.claim) return a.end(readFileSync(join(folder, `${file}.json`)));
     const version = m.claim ?? versionOf(file);
     const entry = { signature: readFileSync(join(folder, `${file}.sig`), "utf8"), url: `https://github.com/RChefo/Presence-Studio/releases/download/v${version}/${encodeURIComponent(file)}` };
     const keys = file.endsWith(".deb") ? ["linux-x86_64-deb"] : file.endsWith(".rpm") ? ["linux-x86_64-rpm"] : file.endsWith(".AppImage") ? ["linux-x86_64"] : ["windows-x86_64"];
