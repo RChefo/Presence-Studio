@@ -9,6 +9,8 @@ concurrency: { group: pages }
 
 jobs:
   build:
+    # A site is public even if its repository is not.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
