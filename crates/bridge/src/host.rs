@@ -25,6 +25,8 @@ use std::{
 
 const FIRST_PAUSE: Duration = Duration::from_secs(1);
 const LONGEST_PAUSE: Duration = Duration::from_secs(60);
+/// Time for an engine that is ending to be gone.
+const SECOND_LOOK: Duration = Duration::from_millis(200);
 
 type Engine = Arc<Mutex<Option<Writer>>>;
 
@@ -91,6 +93,7 @@ fn say(state: &str) -> io::Result<()> {
 fn keep_connected(dir: &Path, hello: &Hello, engine: &Engine) -> io::Result<()> {
     let mut pause = FIRST_PAUSE;
     let mut said = "";
+    let mut hung_up = false;
     loop {
         // Before connecting, so an engine that starts in between is not missed.
         let watch = Watch::new(dir);
@@ -113,6 +116,13 @@ fn keep_connected(dir: &Path, hello: &Hello, engine: &Engine) -> io::Result<()> 
             }
             *engine.lock().unwrap_or_else(PoisonError::into_inner) = None;
         }
+        // An engine that is ending still takes a connection. One that refuses does it again.
+        if state == "refused" && !hung_up {
+            hung_up = true;
+            thread::sleep(SECOND_LOOK);
+            continue;
+        }
+        hung_up = state == "refused";
         if said != state {
             say(state)?;
             said = state;

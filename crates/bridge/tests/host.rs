@@ -3,7 +3,7 @@
 //! The engine gets its own data directory and is told that Discord is nowhere, so it never
 //! touches the user's.
 
-use presence_link::{Hello, PROTOCOL, Reader, Role, Writer, connect_within, endpoint_file};
+use presence_link::{Hello, PROTOCOL, Reader, Role, Server, Writer, connect_within, endpoint_file};
 use serde_json::{Value, json};
 use std::{
     io::{Read, Write},
@@ -316,6 +316,31 @@ fn waits_for_the_engine_and_survives_its_end() {
         start.elapsed() < Duration::from_secs(10),
         "it should not wait for the next retry"
     );
+}
+
+/// An engine that is ending still takes a connection for a moment, and then hangs up.
+#[test]
+fn an_engine_that_is_ending_does_not_count_as_one_that_refuses() {
+    let dir = Dir::new("ending");
+    let engine = Server::bind(&dir.0).unwrap();
+    let browser = Bridge::start(&dir);
+    let (mut reader, writer) = engine.accept().unwrap();
+    assert!(reader.line().unwrap().is_some());
+    drop(engine);
+    drop((reader, writer));
+    browser.expect_state("offline");
+}
+
+#[test]
+fn an_engine_that_always_hangs_up_refuses() {
+    let dir = Dir::new("refusing");
+    let engine = Server::bind(&dir.0).unwrap();
+    thread::spawn(move || {
+        while let Ok((mut reader, _writer)) = engine.accept() {
+            let _ = reader.line();
+        }
+    });
+    Bridge::start(&dir).expect_state("refused");
 }
 
 #[test]
