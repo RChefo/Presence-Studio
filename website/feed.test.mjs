@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { createServer } from "node:http";
 import test from "node:test";
-import { compare, feeds } from "./feed.mjs";
+import { compare, feeds, load } from "./feed.mjs";
 
 const release = (tag, more = {}) => ({
   tag_name: tag, draft: false, prerelease: tag.includes("-"), body: `Notes of ${tag}`, published_at: "2026-12-25T00:00:00Z",
@@ -30,4 +31,18 @@ test("never offers a package without a signature", async () => {
   const bare = release("v1.0.0");
   bare.assets = bare.assets.filter((a) => !a.name.endsWith(".sig"));
   assert.equal((await feeds([bare], signature)).stable, null);
+});
+
+test("reads the signatures of a private repository with the token, and never sends it on", async (t) => {
+  const seen = [];
+  const serve = (answer) => new Promise((ready) => {
+    const s = createServer((q, a) => (seen.push(q.headers), answer(q, a))).listen(0, "127.0.0.1", () => ready(`http://127.0.0.1:${s.address().port}`));
+    t.after(() => (s.closeAllConnections(), s.close()));
+  });
+  const files = await serve((_, a) => a.end("the signature"));
+  const api = await serve((q, a) => (q.headers.authorization === "Bearer secret" ? a.writeHead(302, { location: files }).end() : a.writeHead(404).end()));
+  assert.equal(await load({ name: "a.sig", url: api }, "secret"), "the signature");
+  assert.equal(seen[0].accept, "application/octet-stream");
+  assert.equal(seen[1].authorization, undefined);
+  await assert.rejects(load({ name: "a.sig", url: api }, ""), /a\.sig: 404/);
 });

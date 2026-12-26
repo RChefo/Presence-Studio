@@ -69,13 +69,16 @@ export async function feeds(releases, signature) {
   return { stable: await newest(out.filter((r) => !r.prerelease)), beta: await newest(out) };
 }
 
+/** The content of a file of a release. Those of a private repository are only there for a token. */
+export async function load(asset, token = process.env.GH_TOKEN) {
+  const headers = { accept: "application/octet-stream", ...(token && { authorization: `Bearer ${token}` }) };
+  const answer = await fetch(asset.url, { headers });
+  if (!answer.ok) throw new Error(`${asset.name}: ${answer.status}`);
+  return answer.text();
+}
+
 if (process.argv[1] === import.meta.filename) {
   const [, , file, folder] = process.argv;
-  const load = async (asset) => {
-    const answer = await fetch(asset.browser_download_url);
-    if (!answer.ok) throw new Error(`${asset.name}: ${answer.status}`);
-    return answer.text();
-  };
   mkdirSync(folder, { recursive: true });
   for (const [channel, data] of Object.entries(await feeds(JSON.parse(readFileSync(file, "utf8")), load))) {
     writeFileSync(join(folder, `${channel}.json`), JSON.stringify(data ?? nothing, null, 1));
