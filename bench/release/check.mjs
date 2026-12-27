@@ -366,6 +366,8 @@ async function tryUpdate() {
     if (at.id) run("xdotool", ["windowactivate", "--sync", at.id]);
     // The button "Update now" of 0.1.0, in the middle of its page.
     const [x, y] = (process.env.PS_BUTTON ?? "").split(",").map(Number);
+    // The first click into a window behind others only brings it to the front on macOS.
+    if (mac) (click(at, 560, 75), await sleep(1500));
     click(at, x || 768, y || 317);
     for (let i = 0; i < 6; i++) {
       await sleep(400);
