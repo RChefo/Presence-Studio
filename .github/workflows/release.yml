@@ -113,7 +113,7 @@ jobs:
         include:
           - { os: windows-latest, kind: app }
           - { os: windows-11-arm, kind: app }
-          - { os: macos-latest, kind: app }
+          - { os: macos-26, kind: app }
           - { os: macos-15-intel, kind: app }
           - { os: ubuntu-22.04, kind: deb }
           - { os: ubuntu-24.04, kind: deb }

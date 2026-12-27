@@ -17,7 +17,7 @@ jobs:
           - { os: windows-latest, kind: app }
           # 0.1.0 had no package for ARM. Its x64 copies run there as well and stay x64.
           - { os: windows-11-arm, kind: app, arch: x64 }
-          - { os: macos-latest, kind: app }
+          - { os: macos-26, kind: app }
           - { os: macos-15-intel, kind: app }
           - { os: ubuntu-24.04, kind: deb }
           - { os: ubuntu-24.04, kind: appimage }
