@@ -40,7 +40,7 @@ const until = async (test, ms = 30_000) => {
 const run = (program, args = []) => execFileSync(program, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 // The test looks into the window through a port of WebView2. With administrator rights, which the machines of
 // GitHub always give, WebView2 takes that only from the settings of the machine and not from the environment.
-if (windows && run("whoami", ["/groups"]).includes("S-1-16-12288"))
+if (windows && run(join(process.env.SystemRoot, "System32/whoami.exe"), ["/groups"]).includes("S-1-16-12288"))
   run("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments", "/v", "presence-studio.exe", "/t", "REG_SZ", "/d", "--remote-debugging-port=9222", "/f"]);
 const quiet = (program, args) => {
   try {
