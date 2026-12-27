@@ -1,0 +1,42 @@
+{
+ "nothing happens": {
+  "frames": 265,
+  "median_ms": 8.3,
+  "p95_ms": 8.4,
+  "p99_ms": 8.5,
+  "max_ms": 18.1,
+  "over_16_7_pct": 0.38,
+  "over_34": 0,
+  "long_tasks": []
+ },
+ "24 page changes": {
+  "frames": 871,
+  "median_ms": 8.3,
+  "p95_ms": 8.4,
+  "p99_ms": 8.5,
+  "max_ms": 8.5,
+  "over_16_7_pct": 0,
+  "over_34": 0,
+  "long_tasks": []
+ },
+ "typing 120 letters": {
+  "frames": 487,
+  "median_ms": 8.3,
+  "p95_ms": 8.4,
+  "p99_ms": 8.5,
+  "max_ms": 8.5,
+  "over_16_7_pct": 0,
+  "over_34": 0,
+  "long_tasks": []
+ },
+ "wheel over 2,000 profiles": {
+  "frames": 324,
+  "median_ms": 8.3,
+  "p95_ms": 8.4,
+  "p99_ms": 16.7,
+  "max_ms": 16.7,
+  "over_16_7_pct": 0,
+  "over_34": 0,
+  "long_tasks": []
+ }
+}

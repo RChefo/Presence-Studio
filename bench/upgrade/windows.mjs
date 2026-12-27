@@ -236,36 +236,6 @@ const phases = {
     check(names() === "presence-engine.exe", "nothing but the engine is left afterwards", names());
   },
 
-  /** The real GitHub, while the repository is private: nobody gets an update, and nothing breaks. */
-  async private() {
-    await fresh();
-    const page = await setUp();
-    const activity = lastActivity();
-    await page.getByRole("button", { name: "Updates", exact: true }).click();
-    const answer = await fetch("https://github.com/RChefo/Presence-Studio/releases/download/updates/stable.json").then((a) => a.status);
-    check(answer === 404, "GitHub keeps the update file from strangers", String(answer));
-    await button(page, "Check for updates").click();
-    check(await text(page, /Couldn’t check for updates/, 40000), "a check by hand says that it did not work");
-    await page.screenshot({ path: join(here, "private.png") });
-    check(same(lastActivity(), activity) && names() === "presence-engine.exe,presence-studio.exe", "and the activity goes on", names());
-    await quit();
-    // The program that looks lives for less than a tenth of a second.
-    const watch = spawn("powershell", ["-NoProfile", "-Command", "'ready'; $end = (Get-Date).AddSeconds(60); while ((Get-Date) -lt $end) { $p = [Diagnostics.Process]::GetProcessesByName('presence-studio'); if ($p.Count) { 'seen'; break }; [Threading.Thread]::Sleep(5) }"]);
-    let seen = "";
-    watch.stdout.on("data", (d) => (seen += d));
-    await until(() => seen.includes("ready"), 20000);
-    spawn(engine, ["--background"], { detached: true, stdio: "ignore" }).unref();
-    check(await until(() => seen.includes("seen"), 60000), "the engine looks by itself after its start");
-    check(await until(() => names() === "presence-engine.exe", 40000), "only the engine goes on", names());
-    const { state } = await ask("load");
-    check(!state.update, "and nothing is said to be new");
-    // It was ended completely and started again, so the profile counts from now on.
-    const plain = ({ timestamps, ...rest }) => rest;
-    const now = JSON.parse(shown().now ?? "null");
-    check(now && same(plain(now), plain(activity)) && now.timestamps.start > activity.timestamps.start, "and the same profile is shown", `${JSON.stringify(activity)} | ${discord().trim().split("\n").slice(-4).join(" ")}`);
-    await quit();
-  },
-
   /** A new version whose engine never answers. */
   async mute() {
     mode({ stable: "mute_x64-setup.exe", claim: next });

@@ -100,20 +100,6 @@ const all = {
   window: () => run("window"),
   background: () => run("background"),
   mute: () => run("mute"),
-  /** Without the stand-in for GitHub. Only while the repository is private. */
-  async private() {
-    const line = (on) => agent("admin", "names", `
-$hosts = "$env:SystemRoot\\System32\\drivers\\etc\\hosts"
-(Get-Content $hosts) | ForEach-Object { $_ -replace '^#?(127\\.0\\.0\\.1 (github|release-assets))', '${on ? "" : "#"}$1' } | Set-Content $hosts
-ipconfig /flushdns | Out-Null
-`);
-    await line(false);
-    try {
-      await run("private");
-    } finally {
-      await line(true);
-    }
-  },
   async power() {
     console.log("\n== power");
     // Like pulling the plug: the machine gets no chance to write anything down. It gives the sign
@@ -136,4 +122,4 @@ ipconfig /flushdns | Out-Null
   },
 };
 const wanted = process.argv.slice(2);
-for (const name of wanted.length ? wanted : Object.keys(all).filter((n) => n !== "private")) await all[name]();
+for (const name of wanted.length ? wanted : Object.keys(all)) await all[name]();

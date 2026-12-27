@@ -5,11 +5,11 @@ usage: python bench/window.py [opens] [watch seconds]
 """
 import ctypes as C, json, os, pathlib, shutil, statistics, subprocess, sys, tempfile, time
 from ctypes import wintypes as W
-import proctree
+import gpu, proctree
 from link import Link
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DIST = ROOT / "target/dist"
+DIST = pathlib.Path(os.environ.get("PS_BIN", ROOT / "target/dist")).resolve()
 MOCK = ROOT / "target/debug/examples/mock.exe"
 opens, watch = (int(x) for x in (sys.argv[1:] + ["10", "15"][len(sys.argv) - 1:]))
 user = C.WinDLL("user32")
@@ -50,6 +50,13 @@ def show():
     return p, h, (time.perf_counter() - t) * 1000
 
 
+def look(state, seconds):
+    r, _ = proctree.observe(state, seconds)
+    [(name, [root])] = state.items()
+    r[name].update(gpu.busy(set(proctree.tree(proctree.snapshot(), root))) or {})
+    out.update(r)
+
+
 def close(p, h):
     pids = proctree.tree(proctree.snapshot(), p.pid)
     t = time.perf_counter()
@@ -78,19 +85,19 @@ try:
     before = proctree.snapshot()[engine.pid]
 
     p, h, first = show(); time.sleep(6)
-    r, _ = proctree.observe({"window, nothing moves": [p.pid]}, watch); out.update(r)
+    look({"window, nothing moves": [p.pid]}, watch)
     user.ShowWindow(h, 6); time.sleep(3)
-    r, _ = proctree.observe({"window, minimised": [p.pid]}, watch / 2); out.update(r)
+    look({"window, minimised": [p.pid]}, watch / 2)
     user.ShowWindow(h, 9)
     closing = [close(p, h)]
     link = Link(tmp / "data"); link.call("activate", id=clock); link.close()
     p, h, ms = show(); warm = [ms]; time.sleep(6)
-    r, _ = proctree.observe({"window, running timer": [p.pid]}, watch); out.update(r)
+    look({"window, running timer": [p.pid]}, watch)
     closing.append(close(p, h))
     link = Link(tmp / "data")
     link.call("import", library={"version": 1, "profiles": [{"id": f"p{i}", "name": f"Profile {i}", "activity": {"details": "Working on something " * 4}} for i in range(2000)]}, replace=False); link.close()
     p, h, big = show(); time.sleep(6)
-    r, _ = proctree.observe({"window, 2000 profiles": [p.pid]}, watch / 2); out.update(r)
+    look({"window, 2000 profiles": [p.pid]}, watch / 2)
     closing.append(close(p, h))
     link = Link(tmp / "data")
     link.call("import", library={"version": 1, "profiles": []}, replace=True); link.close()
@@ -109,9 +116,9 @@ result = dict(
     open_ms=dict(median=round(statistics.median(warm)), max=round(max(warm)), runs=len(warm)),
     close_ms=dict(median=round(statistics.median(closing)), max=round(max(closing))), states=out,
     engine_after_all=dict(opens=len(closing), private_before_mb=mb(before["private"]), private_after_mb=mb(after["private"]), handles_before=before["handles"], handles_after=after["handles"], threads_before=before["threads"], threads_after=after["threads"]))
-(ROOT / "bench/results/window.json").write_text(json.dumps(result, indent=1))
+(pathlib.Path(os.environ.get("PS_RESULTS", ROOT / "bench/results")) / "window.json").write_text(json.dumps(result, indent=1))
 print({k: v for k, v in result.items() if k != "states"})
-cols = ["processes", "ws_mb", "private_ws_mb", "private_ws_peak_mb", "private_mb", "private_growth_mb", "cpu_core_pct", "cpu_core_peak_pct"]
+cols = ["processes", "ws_mb", "private_ws_mb", "private_ws_peak_mb", "private_mb", "private_growth_mb", "cpu_core_pct", "cpu_core_peak_pct", "gpu_pct", "gpu_peak_pct"]
 print("| state | " + " | ".join(cols) + " |")
 for n, r in out.items():
-    print(f"| {n} | " + " | ".join(str(r[c]) for c in cols) + " |")
+    print(f"| {n} | " + " | ".join(str(r.get(c)) for c in cols) + " |")

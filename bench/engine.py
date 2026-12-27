@@ -8,7 +8,7 @@ import proctree
 from link import Link
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXE = ROOT / "target/dist/presence-engine.exe"
+EXE = pathlib.Path(os.environ.get("PS_BIN", ROOT / "target/dist")).resolve() / "presence-engine.exe"
 MOCK = ROOT / "target/debug/examples/mock.exe"
 settle, watch = (int(x) for x in (sys.argv[1:] + ["8", "40"][len(sys.argv) - 1:]))
 APP = "100000000000000000"
@@ -93,7 +93,7 @@ finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
 out = dict(exe_bytes=EXE.stat().st_size, startup_ms=[round(x, 1) for x in startup], startup_large_library_ms=cold, states=result)
-(ROOT / "bench/results/engine.json").write_text(json.dumps(out, indent=1))
+(pathlib.Path(os.environ.get("PS_RESULTS", ROOT / "bench/results")) / "engine.json").write_text(json.dumps(out, indent=1))
 print(f"exe {EXE.stat().st_size / 1024:.0f} KB, start to first answer: median {statistics.median(startup):.0f} ms, max {max(startup):.0f} ms; 2000 profiles: {cold}")
 cols = ["threads", "handles", "ws_mb", "ws_peak_mb", "private_ws_mb", "private_mb", "private_growth_mb", "cpu_core_pct", "cpu_seconds", "switches_per_s", "written_kb"]
 print("| state | " + " | ".join(cols) + " |\n" + "|---" * (len(cols) + 1) + "|")

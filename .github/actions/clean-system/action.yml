@@ -1,0 +1,43 @@
+# What a machine needs before bench/release/check.mjs can try packages on it.
+name: Clean system
+description: Screen, pointer and Node for trying a package
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        if [ -e /etc/fedora-release ]; then
+          dnf install -y -q xorg-x11-server-Xvfb openbox xdotool ImageMagick dbus-x11 dbus-daemon procps-ng nodejs
+        else
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb openbox xdotool imagemagick dbus-x11 > /dev/null
+          sudo apt-get install -y -qq libfuse2t64 > /dev/null 2>&1 || sudo apt-get install -y -qq libfuse2 > /dev/null
+        fi
+        # The updater asks for the password through this program. Nobody is here to type one.
+        [ "$(id -u)" = 0 ] && root= || root=sudo
+        printf '#!/bin/sh\nexec %s "$@"\n' "$root" | $root tee /usr/local/bin/pkexec > /dev/null
+        $root chmod 755 /usr/local/bin/pkexec
+        mkdir -p "$HOME/run" && chmod 700 "$HOME/run"
+        cat > "$HOME/screen" <<'END'
+        #!/bin/bash
+        # A screen with a window manager and a message bus, like a desktop has.
+        export XDG_RUNTIME_DIR="$HOME/run"
+        exec dbus-run-session -- xvfb-run -a -s "-screen 0 1280x800x24" bash -c 'openbox > /dev/null 2>&1 & sleep 1; "$@"' _ "$@"
+        END
+        chmod 755 "$HOME/screen"
+        echo "PS_SCREEN=$HOME/screen" >> "$GITHUB_ENV"
+    - if: runner.os != 'Linux'
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with: { node-version: 24 }
+    - if: runner.os == 'Linux' && !job.container.id
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with: { node-version: 24 }
+    - if: runner.os == 'Windows'
+      uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with: { version: 12 }
+    - if: runner.os == 'Windows'
+      shell: bash
+      run: pnpm install --frozen-lockfile
+    - shell: bash
+      run: echo PS_THROWAWAY=1 >> "$GITHUB_ENV"

@@ -1,0 +1,38 @@
+# The real update: installs an old version from its release on clean machines, and lets it find and install
+# the newest one by itself. Run it by hand after a release was published.
+name: Update test
+on:
+  workflow_dispatch:
+    inputs:
+      old: { description: Version to start from, default: "0.1.0" }
+      new: { description: Version it has to find, required: true }
+permissions: { contents: read }
+
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, kind: app }
+          # 0.1.0 had no package for ARM. Its x64 copies run there as well and stay x64.
+          - { os: windows-11-arm, kind: app, arch: x64 }
+          - { os: macos-latest, kind: app }
+          - { os: macos-15-intel, kind: app }
+          - { os: ubuntu-24.04, kind: deb }
+          - { os: ubuntu-24.04, kind: appimage }
+          - { os: ubuntu-24.04, kind: rpm, container: "fedora:43" }
+    name: ${{ matrix.os }}, ${{ matrix.kind }}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/clean-system
+      - name: Update through the real release
+        shell: bash
+        env: { OLD: "${{ inputs.old }}", NEW: "${{ inputs.new }}", PS_ARCH: "${{ matrix.arch }}" }
+        run: $PS_SCREEN node bench/release/check.mjs update "$OLD" "$NEW" ${{ matrix.kind }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with: { name: "pictures-${{ matrix.os }}-${{ matrix.kind }}", path: target/release-check, if-no-files-found: ignore }

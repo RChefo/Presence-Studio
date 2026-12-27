@@ -1,0 +1,326 @@
+Upgrade tests with the files of release v0.1.0, 26 December 2026. 0.0.9 and 0.1.1 are builds of the same source, signed with the release key for this test and deleted afterwards.
+The stand-ins for GitHub and Discord are described in bench/upgrade. The part "private" asked the real GitHub, where the
+repository was not public at that time. It shows what the app does when GitHub does not hand out the update file.
+
+== Linux 0.0.9-0.1.0-deb
+
+== deb
+ok    the engine of 0.0.9 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.0 and knows how the update went
+ok    the old engine and window are gone, and a new window is open
+ok    it says that it worked
+ok    the programs are 0.1.0
+ok    profiles, automations and settings are the same
+ok    the same activity is shown with the time it had
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder
+ok    nor an engine that hangs
+ok    and all of it quits
+     asked for the password for: dpkg -i /tmp/tauri_deb_updateLBc7e0/package.deb
+all passed
+
+== Linux 0.0.9-0.1.0-rpm
+
+== rpm
+ok    the engine of 0.0.9 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.7' (uid=1000 pid=1067 comm="presence-studio --page updates" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.9' (uid=1000 pid=1067 comm="presence-studio --page updates" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.10' (uid=1000 pid=1085 comm="/usr/libexec/xdg-desktop-portal" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.10' (uid=1000 pid=1085 comm="/usr/libexec/xdg-desktop-portal" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+fuse: device not found, try 'modprobe fuse' first
+error: fuse init failed: Can't mount path /tmp/rt/doc
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.759: Document portal fuse mount point unknown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name :1.12 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.770: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.770: Choosing gtk.portal for org.freedesktop.impl.portal.Settings as a last-resort fallback
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.10' (uid=1000 pid=1085 comm="/usr/libexec/xdg-desktop-portal" label="kernel")
+dbus-daemon[1080]: Activating service name='org.a11y.atspi.Registry' requested by ':1.1' (uid=1000 pid=1106 comm="/usr/libexec/xdg-desktop-portal-gtk" label="kernel")
+
+(xdg-desktop-portal-gtk:1106): xdg-desktop-portal-gtk-WARNING **: 18:29:11.797: error: Could not connect: No such file or directory
+
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.807: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.808: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.809: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+dbus-daemon[1080]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.810: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.812: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.814: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.819: Failed connect to PipeWire: Couldn't connect to PipeWire
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.820: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.821: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:29:11.822: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+ok    the engine is 0.1.0 and knows how the update went
+ok    the old engine and window are gone, and a new window is open
+ok    it says that it worked
+ok    the programs are 0.1.0
+ok    profiles, automations and settings are the same
+ok    the same activity is shown with the time it had
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder
+ok    nor an engine that hangs
+ok    and all of it quits
+ok    the system lists the new version
+     asked for the password for: rpm -U /tmp/tauri_rpm_updateQbIHjP/package.rpm
+all passed
+
+== Linux 0.0.9-0.1.0-appimage
+     asked for the password for:
+
+== appimage
+ok    the engine of 0.0.9 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.0 and knows how the update went
+ok    the old engine and window are gone, and a new window is open
+ok    it says that it worked
+ok    the programs are 0.1.0
+ok    profiles, automations and settings are the same
+ok    the same activity is shown with the time it had
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder
+ok    nor an engine that hangs
+ok    and all of it quits
+all passed
+
+== Linux 0.1.0-0.1.1-deb
+
+== deb
+ok    the engine of 0.1.0 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.1 and knows how the update went
+ok    the old engine and window are gone, and a new window is open
+ok    it says that it worked
+ok    the programs are 0.1.1
+ok    profiles, automations and settings are the same
+ok    the same activity is shown with the time it had
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder
+ok    nor an engine that hangs
+ok    and all of it quits
+     asked for the password for: dpkg -i /tmp/tauri_deb_updateJwhyX5/package.deb
+all passed
+
+== Linux 0.1.0-0.1.1-rpm
+
+== rpm
+ok    the engine of 0.1.0 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.7' (uid=1000 pid=1067 comm="presence-studio --page updates" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.portal.Desktop' requested by ':1.9' (uid=1000 pid=1067 comm="presence-studio --page updates" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.10' (uid=1000 pid=1085 comm="/usr/libexec/xdg-desktop-portal" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.10' (uid=1000 pid=1085 comm="/usr/libexec/xdg-desktop-portal" label="kernel")
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+fuse: device not found, try 'modprobe fuse' first
+error: fuse init failed: Can't mount path /tmp/rt/doc
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.068: Document portal fuse mount point unknown: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name :1.12 was not provided by any .service files
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.078: Failed to create RealtimeKit proxy: Could not connect: No such file or directory
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.078: Choosing gtk.portal for org.freedesktop.impl.portal.Settings as a last-resort fallback
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Activating service name='org.freedesktop.impl.portal.desktop.gtk' requested by ':1.10' (uid=1000 pid=1085 comm="/usr/libexec/xdg-desktop-portal" label="kernel")
+dbus-daemon[1080]: Activating service name='org.a11y.atspi.Registry' requested by ':1.1' (uid=1000 pid=1105 comm="/usr/libexec/xdg-desktop-portal-gtk" label="kernel")
+
+(xdg-desktop-portal-gtk:1105): xdg-desktop-portal-gtk-WARNING **: 18:30:13.103: error: Could not connect: No such file or directory
+
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.desktop.gtk'
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.107: Choosing gtk.portal for org.freedesktop.impl.portal.FileChooser as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.108: Choosing gtk.portal for org.freedesktop.impl.portal.AppChooser as a last-resort fallback
+dbus-daemon[1080]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.109: Choosing gtk.portal for org.freedesktop.impl.portal.Print as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.111: Choosing gtk.portal for org.freedesktop.impl.portal.Notification as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.112: Choosing gtk.portal for org.freedesktop.impl.portal.Inhibit as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.113: Choosing gtk.portal for org.freedesktop.impl.portal.Access as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.117: Failed connect to PipeWire: Couldn't connect to PipeWire
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.118: Choosing gtk.portal for org.freedesktop.impl.portal.Account as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.119: Choosing gtk.portal for org.freedesktop.impl.portal.Email as a last-resort fallback
+
+(/usr/libexec/xdg-desktop-portal:1085): xdg-desktop-portal-WARNING **: 18:30:13.120: Choosing gtk.portal for org.freedesktop.impl.portal.DynamicLauncher as a last-resort fallback
+dbus-daemon[1005]: [session uid=1000 pid=1005 pidfd=5] Successfully activated service 'org.freedesktop.portal.Desktop'
+ok    the engine is 0.1.1 and knows how the update went
+ok    the old engine and window are gone, and a new window is open
+ok    it says that it worked
+ok    the programs are 0.1.1
+ok    profiles, automations and settings are the same
+ok    the same activity is shown with the time it had
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder
+ok    nor an engine that hangs
+ok    and all of it quits
+ok    the system lists the new version
+     asked for the password for: rpm -U /tmp/tauri_rpm_update5J0Hrt/package.rpm
+all passed
+
+== Linux 0.1.0-0.1.1-appimage
+     asked for the password for:
+
+== appimage
+ok    the engine of 0.1.0 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.1 and knows how the update went
+ok    the old engine and window are gone, and a new window is open
+ok    it says that it worked
+ok    the programs are 0.1.1
+ok    profiles, automations and settings are the same
+ok    the same activity is shown with the time it had
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder
+ok    nor an engine that hangs
+ok    and all of it quits
+all passed
+
+== Linux 0.1.0-0.1.1-appimage-broken
+     asked for the password for:
+
+== appimage-broken
+ok    the engine of 0.1.0 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+ok    the package was downloaded and given up
+ok    the old engine and window simply go on presence-engine,presence-studio
+ok    the activity was never interrupted and the file is the same
+ok    and all of it quits
+all passed
+
+== Linux 0.1.0-0.1.1-appimage-mute
+     asked for the password for:
+
+== appimage-mute
+ok    the engine of 0.1.0 runs
+ok    Discord shows the first activity
+ok    the check without a window finds the new version
+ok    and leaves only the engine presence-engine
+ok    the engine is 0.1.0 and knows how the update went
+ok    it says that the old version is back
+ok    the programs are 0.1.0
+ok    profiles, automations and settings are the same
+ok    the same activity is shown with the time it had
+ok    one engine and one window run presence-engine,presence-studio
+ok    nothing is left in the update folder
+ok    nor an engine that hangs
+ok    and all of it quits
+all passed
+
+== Windows 11, 0.0.9 to 0.1.0
+ok    the old package installs on a clean Windows
+ok    Discord shows the first activity
+ok    a profile, an automation, settings and a startup entry are there
+ok    nothing newer
+ok    GitHub does not answer
+ok    a newer version is found
+ok    with its changelog
+ok    a package that was changed is refused
+ok    and everything is as before
+ok    an old version under a new number is refused
+ok    and everything is as before
+ok    progress is shown 0.022080111155247075
+ok    a download can be cancelled
+ok    downloaded, although the connection broke on the way
+ok    and only the rest was asked for again
+ok    installed without a question 10.1 s with the download
+ok    the old engine and window are gone
+ok    the window came back by itself and says so
+ok    all programs are 0.1.0 0.1.0,0.1.0,0.1.0
+ok    Windows lists that version 0.1.0
+ok    profiles, automations, settings and the startup entry are the same
+ok    the new engine shows the same activity with the time it had
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+ok    one engine, one window and no updater are left presence-engine.exe,presence-studio.exe
+ok    the downloaded files are gone
+all passed presence-engine.exe,presence-studio.exe
+
+== Windows 11, 0.1.0 to 0.1.1
+== background
+ok    the engine looks for updates by itself after its start 20.6 s
+ok    and only the engine goes on presence-engine.exe
+     one look (median of 10): 69 ms, 78.125 ms of CPU, 13.7 MB at most
+ok    each of them asked the server 22 requests
+ok    nothing but the engine is left afterwards presence-engine.exe
+ok    the window knows the version that was found without it
+ok    downloaded
+ok    and installed
+ok    the old programs are gone
+ok    all programs are 0.1.1 0.1.1,0.1.1,0.1.1
+ok    Windows lists that version 0.1.1
+ok    profiles, automations, settings and the startup entry are the same
+ok    the new engine shows the same activity with the time it had
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+all passed  lock,old,presence-updater.exe,setup.exe,user,window
+== mute
+ok    Discord shows the first activity
+ok    a profile, an automation, settings and a startup entry are there
+ok    the package was downloaded
+ok    the updater comes to an end
+ok    the window says that the old version is back
+ok    all programs are 0.1.0 0.1.0,0.1.0,0.1.0
+ok    Windows lists that version 0.1.0
+ok    profiles, automations, settings and the startup entry are the same
+ok    the new engine shows the same activity with the time it had
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+all passed presence-engine.exe,presence-studio.exe lock,old,presence-updater.exe,setup.exe,user,window
+== private
+ok    Discord shows the first activity
+ok    a profile, an automation, settings and a startup entry are there
+ok    GitHub keeps the update file from strangers 404
+ok    a check by hand says that it did not work
+ok    and the activity goes on presence-engine.exe,presence-studio.exe
+ok    the engine looks by itself after its start
+ok    only the engine goes on presence-engine.exe
+ok    and nothing is said to be new
+ok    and the same profile is shown {"assets":{"large_image":"https://cdn.jsdelivr.net/gh/RChefo/Presence-Studio@art-1/art/coding.png","large_text":"Code"},"details":"Working on a project","state":"Writing code","timestamps":{"start":1798310784287},"type":0} | null disconnected connected {"assets":{"large_image":"https://cdn.jsdelivr.net/gh/RChefo/Presence-Studio@art-1/art/coding.png","large_text":"Code"},"details":"Working on a project","state":"Writing code","timestamps":{"start":1798310791676},"type":0}
+all passed
+== power
+power cut while the installer runs: presence-engine.exe old, presence-bridge.exe old, presence-studio.exe new
+after switching on: {"from":"0.1.0","to":"0.1.1","folder":"C:\\Users\\Docker\\AppData\\Local\\Presence Studio","tries":2,"starts":1,"saved":true,"started":false} presence-updater.exe
+ok    the update came to an end by itself after signing in
+ok    all programs are 0.1.1 0.1.1,0.1.1,0.1.1
+ok    Windows lists that version 0.1.1
+ok    profiles, automations, settings and the startup entry are the same
+ok    the new engine shows the same activity with the time it had
+ok    exactly one engine presence-engine.exe,presence-studio.exe
+ok    nothing is left to run at the next sign-in
+all passed presence-engine.exe,presence-studio.exe lock,old,presence-updater.exe,setup.exe,user,window
