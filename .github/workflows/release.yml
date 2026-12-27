@@ -26,7 +26,7 @@ jobs:
           - { os: windows-latest, args: "--portable" }
           - { os: windows-11-arm, args: "--portable" }
           - { os: macos-latest, args: "--target aarch64-apple-darwin" }
-          - { os: macos-latest, args: "--target x86_64-apple-darwin" }
+          - { os: macos-15-intel, args: "--target x86_64-apple-darwin" }
           # The oldest system with WebKitGTK 4.1, because packages need at least the glibc they were built with.
           - { os: ubuntu-22.04, args: "" }
           - { os: ubuntu-22.04-arm, args: "" }
