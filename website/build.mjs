@@ -97,6 +97,10 @@ const home = readFileSync(join(here, "index.html"), "utf8")
   .replaceAll("{{version}}", JSON.parse(read("app/package.json")).version);
 writeFileSync(join(out, "index.html"), shell("Presence Studio", "Decide what your Discord profile says you are doing. A free desktop app.", "index", home));
 
+// The README shows it. A badge of our own is there even when a badge service is not.
+const release = `v${JSON.parse(read("app/package.json")).version}`;
+writeFileSync(join(out, "release.svg"), `<svg xmlns="http://www.w3.org/2000/svg" width="106" height="20" role="img" aria-label="release ${release}"><title>release ${release}</title><clipPath id="r"><rect width="106" height="20" rx="3"/></clipPath><g clip-path="url(#r)"><rect width="54" height="20" fill="#302743"/><rect x="54" width="52" height="20" fill="#ffcf62"/></g><g text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" font-size="11"><text x="27" y="14" fill="#fff">release</text><text x="80" y="14" fill="#251c33">${release}</text></g></svg>\n`);
+
 for (const [slug, [file, title]] of Object.entries(pages)) {
   const side = Object.entries(sections)
     .map(([name, list]) => `<h2>${name}</h2>${Object.entries(list).map(([s, [, t]]) => `<a href="${s}.html"${s === slug ? ' aria-current="page"' : ""}>${t}</a>`).join("")}`)

@@ -18,10 +18,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RChefo/Presence-Studio/releases"><img height="18" alt="Latest release" src="https://img.shields.io/github/v/release/RChefo/Presence-Studio?label=release&amp;labelColor=302743&amp;color=ffcf62"></a>
-  <a href="https://github.com/RChefo/Presence-Studio/actions/workflows/ci.yml"><img height="18" alt="CI status on main" src="https://img.shields.io/github/actions/workflow/status/RChefo/Presence-Studio/ci.yml?branch=main&amp;label=CI&amp;labelColor=302743"></a>
-  <a href="https://github.com/RChefo/Presence-Studio/releases"><img height="18" alt="Total downloads" src="https://img.shields.io/github/downloads/RChefo/Presence-Studio/total?labelColor=302743&amp;color=72d3b6"></a>
-  <a href="#contribute"><img height="18" alt="Licensed under MIT or Apache 2.0" src="https://img.shields.io/badge/MIT%20or%20Apache%202.0-ff7952"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/releases"><img height="18" alt="Latest release" src="https://rchefo.github.io/Presence-Studio/release.svg"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/actions/workflows/ci.yml"><img height="18" alt="CI status on main" src="https://github.com/RChefo/Presence-Studio/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="#contribute"><img height="18" alt="Licensed under MIT or Apache 2.0" src="docs/images/license.svg"></a>
 </p>
 
 <p align="center">
@@ -115,7 +114,7 @@ Show **Coding** while VS Code is in front on weekdays. Take turns between **Gami
 
 Keep the **Discord desktop app** running. Presence Studio connects to it directly. You don’t need a separate account or a Discord developer application.
 
-<!-- tested -->
+Version 0.2.0 was installed and opened on clean Windows 11, macOS, Ubuntu and Fedora systems. [See what was tested](docs/SYSTEMS.md#what-has-been-tested).
 
 <details>
 <summary><b>Windows</b> · x64, ARM64 and portable ZIP</summary>
@@ -156,7 +155,7 @@ Windows and macOS may warn you because the installers have no paid signing certi
 
 The installed app checks at startup and every six hours without opening a window. Select **Update now** to download, verify the signature, install and reopen. Your profiles, settings and activity stay in place.
 
-Windows restores the previous version if an update fails. Installed copies of 0.1.0 update the same way. **Portable copies need manual updates.**
+Windows restores the previous version if an update fails. Installed copies of 0.1.0 update the same way. If Microsoft Defender already blocks your 0.1.0, [install 0.2.0 over it once](docs/SYSTEMS.md#what-has-been-tested). **Portable copies need manual updates.**
 
 ## Privacy
 

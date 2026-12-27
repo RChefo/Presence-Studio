@@ -16,10 +16,14 @@ The app reads what your system can do and says so where it matters.
 
 | | Really run | Not tried |
 |---|---|---|
-| Windows 11 | The redesigned app, packaged: 26 checks, and 45 states of its window looked at. With the packages of 0.1.0: the installer on a clean system, and updates to and from 0.1.0, also with a power cut in the middle | Windows on ARM |
+| Windows 11, x64 and ARM64 | 0.2.0 installed, used and removed on clean systems. The real update from 0.1.0 (its x64 package on both). On x64 also 26 checks of the packaged app, 45 states of its window looked at, updates from 0.2.0 to a test version, and, with test versions, a power cut in the middle of an update | A person's own ARM computer |
 | Windows 10 | Nothing | Everything |
-| Linux | With the packages of 0.1.0: deb and AppImage in Debian 12, rpm in Fedora 43, installed, used and updated in containers under X11. The background part also under Sway and Hyprland | A real desktop |
-| macOS | Built and tested automatically on GitHub's machines | Opening the app, and updates. **Nobody has done either yet** |
+| macOS, Apple silicon and Intel | 0.2.0 installed, opened, an activity sent and the app quit, on GitHub's Macs. The real update from 0.1.0 | Daily use by a person, and the question macOS asks before the first start |
+| Linux, x64 and ARM64 | 0.2.0 as deb in Ubuntu 22.04 and 24.04, AppImage in Ubuntu 24.04 and rpm in Fedora 43: installed, used and removed, under X11. The real update from 0.1.0 with each of the three kinds, on x64. The background part also under Sway and Hyprland | A real desktop |
+
+"The real update" means: 0.1.0 from its release page finds 0.2.0 on GitHub by itself while no window is open, shows the version and its notes, and after one click on "Update now" downloads, checks, installs and starts it. Profiles, rules, settings and the activity on Discord with its time were the same afterwards. The [workflow for it](../.github/workflows/update-test.yml) can be run again by hand after every release.
+
+**Microsoft Defender and 0.1.0.** With definitions 1.467.201.0 of 27 December 2026, Defender blocks the window of **0.1.0** as "Trojan:Win32/Cloxer". The file is the one that GitHub built from this source, and the same definitions find nothing in 0.2.0, so we think that this is a false alarm. A copy of 0.1.0 that still opens can update itself. If Defender has already removed its window, install 0.2.0 from the release page once: your profiles and settings stay. Later updates are automatic again.
 
 - **Discord on Windows:** the packaged app connected to the real Discord app, uploaded two pictures, and Discord accepted the activity with its name, words, picture and moving badge. **How it looks to another person was not checked.** On Linux and macOS, only a stand-in was used that follows the same protocol.
 - **Extensions:** tried in Chromium, Firefox and an editor based on VS Code. There are no store listings yet.
