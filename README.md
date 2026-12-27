@@ -12,9 +12,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_x64-setup.exe"><img src="docs/images/get-windows.svg" width="112" alt="Download for Windows, x64 installer"></a>
-  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_aarch64.dmg"><img src="docs/images/get-macos.svg" width="103" alt="Download for macOS, Apple silicon"></a>
-  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_amd64.AppImage"><img src="docs/images/get-linux.svg" width="111" alt="Download for Linux, x64 AppImage"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_x64-setup.exe"><img src="docs/images/get-windows.svg" width="105" alt="Download for Windows, x64 installer"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_aarch64.dmg"><img src="docs/images/get-macos.svg" width="96" alt="Download for macOS, Apple silicon"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_amd64.AppImage"><img src="docs/images/get-linux.svg" width="104" alt="Download for Linux, x64 AppImage"></a>
 </p>
 
 <p align="center">
