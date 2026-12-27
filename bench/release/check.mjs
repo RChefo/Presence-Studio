@@ -183,7 +183,8 @@ for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
   }
   return file;
 }
-const click = (x, y) => (mac ? run(swift("click"), [x, y].map(String)) : run("xdotool", ["mousemove", String(x), String(y), "click", "1"]));
+/** Clicks at a place inside the window. */
+const click = (at, x, y) => (mac ? run(swift("click"), [at.x + x, at.y + y].map(String)) : run("xdotool", ["mousemove", "--window", at.id, String(x), String(y), "click", "1"]));
 async function picture(name) {
   const file = join(out, `${name}.png`);
   try {
@@ -365,7 +366,7 @@ async function tryUpdate() {
     if (at.id) run("xdotool", ["windowactivate", "--sync", at.id]);
     // The button "Update now" of 0.1.0, in the middle of its page.
     const [x, y] = (process.env.PS_BUTTON ?? "").split(",").map(Number);
-    click(at.x + (x || 768), at.y + (y || 336));
+    click(at, x || 768, y || 317);
     for (let i = 0; i < 6; i++) {
       await sleep(400);
       await picture(`${kind}-2-downloading-${i}`);
