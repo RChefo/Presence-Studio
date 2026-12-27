@@ -153,7 +153,7 @@ Windows and macOS may warn you because the installers have no paid signing certi
 
 ## Updates
 
-The installed app checks at startup and every six hours without opening a window. Select **Update now** to download, verify the signature, install and reopen. Your profiles, settings and activity stay in place.
+The installed app checks at startup and every six hours without opening a window. Select **Update now** to download, verify the signature, install and reopen. Your profiles, settings and activity stay in place. DEB and RPM updates also ask for your administrator password.
 
 Windows restores the previous version if an update fails. Installed copies of 0.1.0 update the same way. If Microsoft Defender already blocks your 0.1.0, [install 0.2.0 over it once](docs/SYSTEMS.md#what-has-been-tested). **Portable copies need manual updates.**
 
