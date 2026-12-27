@@ -25,7 +25,8 @@ jobs:
         include:
           - { os: windows-latest, args: "--portable" }
           - { os: windows-11-arm, args: "--portable" }
-          - { os: macos-latest, args: "--target aarch64-apple-darwin" }
+          # GitHub often has no Apple silicon machine free and then gives up. The packages are tried on both kinds.
+          - { os: macos-15-intel, args: "--target aarch64-apple-darwin" }
           - { os: macos-15-intel, args: "--target x86_64-apple-darwin" }
           # The oldest system with WebKitGTK 4.1, because packages need at least the glibc they were built with.
           - { os: ubuntu-22.04, args: "" }
