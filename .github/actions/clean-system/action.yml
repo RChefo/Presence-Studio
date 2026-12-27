@@ -11,7 +11,7 @@ runs:
           dnf install -y -q xorg-x11-server-Xvfb openbox xdotool ImageMagick dbus-x11 dbus-daemon procps-ng nodejs
         else
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb openbox xdotool imagemagick dbus-x11 > /dev/null
+          sudo apt-get install -y -qq xvfb openbox xdotool imagemagick dbus-x11 libegl1 libgl1 libgles2 libfontconfig1 fuse3 > /dev/null
           sudo apt-get install -y -qq libfuse2t64 > /dev/null 2>&1 || sudo apt-get install -y -qq libfuse2 > /dev/null
         fi
         # The updater asks for the password through this program. Nobody is here to type one.
