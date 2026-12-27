@@ -94,25 +94,22 @@ async function fresh() {
   install(OLD);
 }
 
-/** The first start, with things that must survive: profiles, a rule, settings, the startup entry and a live profile. */
+/** Somebody's things that must survive: a profile, a rule, settings, the startup entry and a live activity. Then the page Updates. */
 async function setUp() {
-  start();
-  const page = await attach();
-  await button(page, "Start").click();
-  await page.getByLabel("Application ID").fill("123456789012345678");
-  await button(page, "Next").click();
-  await button(page, "Coding").click();
-  await button(page, "Next").click();
-  await page.getByRole("button", { name: /Open the studio|Finish|Done/ }).click();
-  await page.getByRole("region", { name: "Draft", exact: true }).waitFor();
-  await page.keyboard.press("Control+Enter");
+  spawn(engine, ["--background"], { detached: true, stdio: "ignore" }).unref();
+  let state;
+  await until(async () => (state = await ask("load").catch(() => undefined)));
+  await ask("setSettings", { settings: { ...state.settings, onboarded: true, appId: "123456789012345678" } });
+  const activity = { appId: "", kind: "playing", name: "Atlas", details: "Refactoring the parser", detailsUrl: "", state: "Two tests to go", stateUrl: "", display: "name", large: { src: "", text: "", url: "" }, small: { src: "", text: "", url: "" }, buttons: [{ label: "View repository", url: "https://example.com/" }], timer: { type: "elapsed" }, party: null };
+  const { id } = await ask("saveProfile", { profile: { id: "", name: "Coding", icon: "custom", color: "teal", category: "Work", favorite: true, shortcut: "", subject: "", createdMs: 0, updatedMs: 0, usedMs: 0, activity } });
+  await ask("activate", { id });
   check(await until(() => discord().includes("\n{"), 30000), "Discord shows the first activity");
-  await page.locator("header").getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByRole("switch", { name: /Start with|Start when|sign in/i }).first().click();
+  await ask("setStartup", { on: true });
   await until(() => reg("query", RUN).includes("Presence Studio"));
   await ask("setRules", { rules: [{ id: "", name: "Night", enabled: true, trigger: null, join: "all", conditions: [{ type: "siteActive", site: "example.com" }], action: { type: "pause" }, delayS: 0, cooldownS: 0 }] });
   check(await until(() => existsSync(join(data, "library.json")) && read("library.json").rules?.length === 1 && read("library.json").profiles?.length > 0), "a profile, an automation, settings and a startup entry are there");
-  return page;
+  start(["--page", "updates"]);
+  return attach();
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 /** Without what the engine writes by itself. */
@@ -146,8 +143,6 @@ const phases = {
     await fresh();
     check(same(version(), Array(3).fill(was)), "the old package installs on a clean Windows");
     const page = await setUp();
-    const nav = page.getByRole("button", { name: "Updates", exact: true });
-    await nav.click();
     const look = () => button(page, "Check for updates").click();
     await look();
     check(await text(page, "You’re up to date."), "nothing newer");
@@ -241,7 +236,6 @@ const phases = {
     mode({ stable: "mute_x64-setup.exe", claim: next });
     await fresh();
     const page = await setUp();
-    await page.getByRole("button", { name: "Updates", exact: true }).click();
     await button(page, "Check for updates").click();
     const before = kept();
     const activity = lastActivity();
@@ -259,7 +253,6 @@ const phases = {
     mode({ stable: NEW });
     await fresh();
     const page = await setUp();
-    await page.getByRole("button", { name: "Updates", exact: true }).click();
     await button(page, "Check for updates").click();
     // With it something would start at sign-in anyway.
     await ask("setStartup", { on: false });
