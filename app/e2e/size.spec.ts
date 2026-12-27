@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { call, expect, open, test } from "./studio";
+import { call, expect, open, openProfiles, test } from "./studio";
 
 /** Large text, forced colours and very large windows. */
 const PAGES = [["studio"], ["profiles"], ["templates"], ["automations"], ["apps"], ["settings", "general"], ["settings", "discord"], ["settings", "privacy"], ["settings", "integrations"], ["settings", "updates"], ["settings", "data"], ["settings", "about"]];
@@ -44,6 +44,8 @@ for (const dir of ["ltr", "rtl"])
     await setSize(page, 200, `${server.url}&dir=${dir}`);
     for (const to of PAGES) {
       await go(page, to);
+      // What is folded away has to fit as well.
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)));
       const lost = await page.evaluate(async () => {
         const out: string[] = [];
         const inside = (r: DOMRect) => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1 && r.bottom <= innerHeight + 1;
@@ -66,7 +68,7 @@ for (const dir of ["ltr", "rtl"])
     }
     // The dialogs with the most in them.
     await go(page, ["automations"]);
-    await page.getByRole("button", { name: "Add a rule" }).click();
+    await page.getByRole("button", { name: "Add an automatic switch" }).click();
     const save = page.getByRole("dialog").getByRole("button", { name: "Save" });
     await expect(save).toBeInViewport({ ratio: 1 });
     const box = (await page.getByRole("dialog").boundingBox())!;
@@ -98,11 +100,11 @@ test("menus, lists and hints open beside their control at every text size", asyn
       await more.click();
       await beside("menu", more, page.getByRole("menu"));
       await page.keyboard.press("Escape");
-      const insert = page.getByRole("button", { name: "Insert variable" });
+      const insert = page.getByRole("button", { name: "Insert live value" });
       await insert.click();
       await beside("popover", insert, page.getByRole("dialog"));
       await page.keyboard.press("Escape");
-      const state = page.getByLabel("State", { exact: true });
+      const state = page.getByLabel("Second line", { exact: true });
       await state.fill("");
       await state.fill("{pro");
       await beside("completion", state, page.getByRole("listbox"));
@@ -125,10 +127,11 @@ test("states can be seen in forced colours", async ({ studio: page, server, brow
       return { background: s.backgroundColor, border: s.borderTopStyle === "none" || s.borderTopWidth === "0px" ? "none" : s.borderTopColor, start: s.borderInlineStartColor };
     }, pseudo);
   const differs = async (chosen: string, other: string) => expect((await look(chosen)).background, chosen).not.toBe((await look(other)).background);
-  await differs("header [aria-current]", "header nav button:not([aria-current])");
   await differs("[role=radio][data-checked]", "[role=radio]:not([data-checked])");
+  await openProfiles(page);
   await differs("[data-row] [aria-pressed=true]", "[data-row] [aria-pressed=false]");
-  await page.locator("#draft-more").click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Pages" }).click();
   await page.getByRole("menu").waitFor();
   expect((await look("[role=menu]")).border).not.toBe("none");
   await page.keyboard.press("ArrowDown");
@@ -143,9 +146,9 @@ test("states can be seen in forced colours", async ({ studio: page, server, brow
   const room = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect((await look("li [data-bar='']")).start).toBe(room);
   await go(page, ["settings", "general"]);
+  await differs("header .cut-nav [aria-current]", "header .cut-nav button:not([aria-current])");
   await differs("main nav [aria-current]", "main nav button:not([aria-current])");
   await go(page, ["templates"]);
-  await differs("main nav [aria-current]", "main nav button:not([aria-current])");
   await differs("main li [aria-pressed=true]", "main li [aria-pressed=false]");
   expect((await look("main li [aria-pressed=false][data-bar]")).start).toBe(room);
 });
@@ -156,5 +159,14 @@ test("nothing stretches across a very large window", async ({ studio: page }) =>
     await go(page, to);
     const wide = await page.evaluate(() => Math.max(...[...document.querySelectorAll("main button, main input, main li, main h1")].map((e) => e.getBoundingClientRect().width)));
     expect(wide, to.join(" ")).toBeLessThanOrEqual(1600);
+  }
+});
+
+test("the editor has no scroll bar while there is room for it", async ({ studio: page }) => {
+  for (const [width, height] of [[1080, 720], [1280, 800], [1400, 900], [1920, 1080], [2560, 1440]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(150);
+    const over = await page.locator(".cut-scroll").evaluate((e) => e.scrollHeight - e.clientHeight);
+    expect(over, `${width} × ${height}`).toBeLessThanOrEqual(0);
   }
 });

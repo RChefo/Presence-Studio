@@ -38,7 +38,7 @@ export function VariablePicker({ onPick, disabled }: { onPick: (name: string) =>
   const found = useMemo(() => findVariables(variables, query), [variables, query]);
   const searching = !!query.trim();
   /** By where they come from. A search puts the best match first instead. */
-  const groups = searching ? [[t.vars.title, found] as const] : SOURCES.map((s) => [t.vars.sources[s], found.filter((v) => v.source === s)] as const);
+  const groups = searching ? [[t.cutout.insert, found] as const] : SOURCES.map((s) => [t.vars.sources[s], found.filter((v) => v.source === s)] as const);
   const pick = (name: string) => {
     setOpen(false);
     setQuery("");
@@ -46,19 +46,19 @@ export function VariablePicker({ onPick, disabled }: { onPick: (name: string) =>
   };
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger disabled={disabled} render={<Button variant="quiet" className="ms-auto" />}>
+      <Popover.Trigger disabled={disabled} render={<Button variant="quiet" className="cut-insert" title={t.cutout.insert} aria-label={t.cutout.insert} />}>
         <BracketsCurlyIcon />
-        {t.editor.insert}
+        <span>{t.cutout.insert}</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner side="top" align="end" sideOffset={6} collisionPadding={8} className="z-50">
           <Popover.Popup className="pop zoomed flex max-h-[min(26rem,var(--room-y))] w-88 max-w-(--room-x) flex-col rounded-lg bg-glass shadow-pop outline-none">
             <div className="p-2">
-              <Popover.Title className="sr-only">{t.vars.title}</Popover.Title>
+              <Popover.Title className="sr-only">{t.cutout.insert}</Popover.Title>
               <Input
                 autoFocus
-                placeholder={t.vars.find}
-                aria-label={t.vars.find}
+                placeholder={t.workshop.findValue}
+                aria-label={t.workshop.findValue}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -81,13 +81,11 @@ export function VariablePicker({ onPick, disabled }: { onPick: (name: string) =>
                         onClick={() => pick(v.name)}
                         className={cn(menuItem, "h-auto min-h-[30px] w-full py-1 text-start hover:bg-key focus-visible:bg-key focus-visible:-outline-offset-2")}
                       >
-                        <span className="w-24 shrink-0 font-semibold">{`{${v.name}}`}</span>
-                        <span className="min-w-0">
-                          <span className="block">{t.vars.names[v.name]}</span>
-                          <span dir="auto" className="block truncate text-xs text-ink-3">
-                            {variableHint(v)}
-                          </span>
+                        <span className="min-w-0 flex-1">
+                          <bdi className="block font-semibold">{t.vars.names[v.name]}</bdi>
+                          <bdi className="block truncate text-xs text-ink-3">{variableHint(v)}</bdi>
                         </span>
+                        <span dir="ltr" className="shrink-0 text-xs font-normal text-ink-3">{`{${v.name}}`}</span>
                       </button>
                     ))}
                   </section>

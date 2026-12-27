@@ -1,26 +1,26 @@
-import { CircleNotchIcon } from "@phosphor-icons/react";
+import { HourglassSimpleIcon } from "@phosphor-icons/react";
 import { type VariantProps, cva } from "class-variance-authority";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 export const button = cva(
   "relative inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-semibold whitespace-nowrap " +
-    "transition-[background-color,color,translate] [&_svg]:size-4 [&_svg]:shrink-0 " +
+    "transition-transform duration-100 ease-out [&_svg]:size-4 [&_svg]:shrink-0 " +
     "active:not-aria-[haspopup]:not-disabled:not-aria-disabled:translate-y-px " +
-    "off:bg-transparent off:text-ink-3 off:opacity-70 off:shadow-[inset_0_0_0_1px_var(--rule)] " +
+    "off:bg-transparent off:text-ink-3 off:shadow-[inset_0_0_0_1px_var(--rule)] " +
     "aria-pressed:bg-ink aria-pressed:text-glass data-invalid:shadow-[inset_0_0_0_2px_var(--bad)]",
   {
     variants: {
       variant: {
-        primary: "bg-act text-act-ink hover:bg-act-hi active:not-disabled:bg-ink-3",
-        normal: "bg-key text-ink hover:bg-key-hi active:not-disabled:bg-key-lo data-popup-open:bg-key-hi",
+        primary: "bg-act text-act-ink hover:bg-act-hi shadow-[inset_0_1px_0_#ffffff35,inset_0_-2px_0_#1d0c2826,0_2px_4px_#15041517]",
+        normal: "bg-key text-ink hover:bg-key-hi active:not-disabled:bg-key-lo data-popup-open:bg-key-hi shadow-[inset_0_1px_0_#ffffff0f]",
         quiet: "text-ink-2 hover:bg-key hover:text-ink data-popup-open:bg-key data-popup-open:text-ink off:shadow-none",
         danger: "bg-bad text-glass hover:brightness-110",
       },
       size: {
-        md: "h-7 px-[11px] text-sm",
-        lg: "h-9 px-4 text-md",
-        icon: "size-7",
+        md: "h-8 px-3 text-sm",
+        lg: "h-10 px-4 text-body",
+        icon: "size-8",
       },
     },
     defaultVariants: { variant: "normal", size: "md" },
@@ -49,8 +49,8 @@ export function Button({ className, variant, size, busy, idle, disabled, childre
       className={cn(button({ variant, size }), className)}
       {...props}
     >
-      <span className={cn("inline-flex items-center gap-[inherit]", busy && "invisible")}>{children}</span>
-      {busy && <CircleNotchIcon weight="bold" className="absolute animate-spin" />}
+      <span className={cn("inline-flex min-w-0 items-center gap-[inherit]", busy && "opacity-0")}>{children}</span>
+      {busy && <HourglassSimpleIcon weight="bold" className="absolute" />}
     </button>
   );
 }

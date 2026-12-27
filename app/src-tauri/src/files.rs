@@ -164,8 +164,10 @@ fn name_of(path: &str) -> Option<String> {
     name.strip_suffix(".app").map(str::to_owned)
 }
 
-#[cfg(all(test, windows))]
+#[cfg(test)]
 mod tests {
+
+    #[cfg(windows)]
     #[test]
     fn reads_the_name_a_program_gives_itself() {
         let windows = std::env::var("SystemRoot").unwrap();

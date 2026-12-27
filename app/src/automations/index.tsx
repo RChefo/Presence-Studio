@@ -12,7 +12,7 @@ import { duration } from "@/lib/time";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
 import { Menu } from "@/ui/menu";
-import { PageHeader } from "@/ui/page";
+import { AutomaticHeader } from "@/ui/page";
 import { moved, useReorder } from "@/ui/reorder";
 import { Switch } from "@/ui/switch";
 import { liveStatus } from "@/studio/live";
@@ -42,16 +42,17 @@ export function Automations() {
   const reorder = useReorder({ ids, onOrder: (next) => void setRules(next.map((id) => rules.find((r) => r.id === id)!)) });
 
   return (
-    <div className="relative h-full overflow-y-auto pb-6">
-      <PageHeader title={t.automations.title} subtitle={rules.length ? t.automations.subtitle : undefined}>
+    <div className="work-scroll">
+      <AutomaticHeader>
         {rules.length > 0 && (
           <Button variant="primary" onClick={() => setEditing(newRule())}>
             <PlusIcon weight="bold" />
-            {t.automations.add}
+            {t.workshop.newSwitch}
           </Button>
         )}
-      </PageHeader>
-      <div className="stage px-6 tight:px-3">
+      </AutomaticHeader>
+      <div className="work-schedule">
+        {rules.length > 0 && <p className="mb-4 text-ink-2">{t.workshop.priority}</p>}
         {blind && (
           <div className="mb-3 flex flex-wrap items-center gap-3 bg-panel px-4 py-2">
             <p className="me-auto">{t.automations.needsDetection}</p>
@@ -61,7 +62,7 @@ export function Automations() {
           </div>
         )}
         {rules.length ? (
-          <ol className="grid gap-[3px]">
+          <ol className="divide-y divide-rule">
             {rules.map((r, i) => (
               <li key={r.id} data-row={r.id} className={cn("relative", reorder.dragged === r.id && "z-10")} style={reorder.style(i)}>
                 <Row
@@ -88,14 +89,14 @@ export function Automations() {
             ))}
           </ol>
         ) : (
-          <div className="grid justify-items-start gap-2 pt-2">
+          <div className="work-blank">
             <h2 className="wide text-lg font-bold">{t.automations.emptyTitle}</h2>
             <p className="max-w-[52ch] text-ink-2">{t.automations.emptyText}</p>
-            <ul className="mt-2 grid w-full max-w-md gap-[3px]">
+            <ul className="mt-2 grid w-full max-w-lg divide-y divide-rule text-start">
               {ideas().map(([label, Icon, rule]) => (
                 <li key={label}>
-                  <button type="button" onClick={() => setEditing({ ...newRule(), ...rule })} className="flex h-11 w-full items-center gap-3 bg-panel px-4 text-start font-medium hover:bg-key">
-                    <Icon aria-hidden className="size-5 text-ink-2" />
+                  <button type="button" onClick={() => setEditing({ ...newRule(), ...rule })} className="flex min-h-14 w-full items-center gap-3 rounded-md px-4 text-start font-semibold hover:bg-key">
+                    <Icon aria-hidden className="size-5 text-act" />
                     {label}
                   </button>
                 </li>
@@ -103,7 +104,7 @@ export function Automations() {
             </ul>
             <Button variant="primary" size="lg" className="mt-2" onClick={() => setEditing(newRule())}>
               <PlusIcon weight="bold" />
-              {t.automations.add}
+              {t.workshop.newSwitch}
             </Button>
           </div>
         )}
@@ -127,7 +128,7 @@ const ideas = (): [string, Icon, Partial<Rule>][] => {
   const { ideas: i } = t.automations;
   const profiles = get().library.profiles.slice(0, 3).map((p) => p.id);
   return [
-    [i.app, AppWindowIcon, {}],
+    [t.workshop.whileOpen, AppWindowIcon, {}],
     [i.evening, MoonIcon, { conditions: [{ type: "timeBetween", from: 19 * 60, to: 23 * 60, days: 127 }] }],
     [i.rotate, ShuffleIcon, { conditions: [], action: { type: "rotate", profiles, minutes: 15, order: "sequential" } }],
     [i.away, CoffeeIcon, { conditions: [{ type: "idleFor", minutes: 10 }], action: { type: "pause" } }],
@@ -136,7 +137,7 @@ const ideas = (): [string, Icon, Partial<Rule>][] => {
 
 /** Part of the text, so that it sits on the same line and breaks with it. */
 const Token = ({ children, off }: { children: ReactNode; off?: boolean }) => (
-  <span className={cn("rounded-md bg-key box-decoration-clone px-2 py-[5px] font-semibold", off && "font-medium text-ink-2")}>{children}</span>
+  <span className={cn("inline-flex max-w-full rounded-md bg-key px-2 py-[5px] align-middle leading-[1.3] font-semibold whitespace-normal wrap-anywhere", off && "font-medium text-ink-2")}>{children}</span>
 );
 
 function ActionText({ action: a, off }: { action: Action; off?: boolean }) {
@@ -152,7 +153,7 @@ function ActionText({ action: a, off }: { action: Action; off?: boolean }) {
           <Token off={off}>
             {p ? (
               // The picture sits in the padding, so that no line can end between it and the name.
-              <span className="relative ps-[23px]">
+              <span className="relative min-w-0 ps-[23px]">
                 <span className="absolute -start-1 -top-[3px] size-5 overflow-hidden">
                   <ProfilePicture icon={p.icon} color={p.color} />
                 </span>
@@ -183,7 +184,7 @@ function Row({ rule: r, grip, onMove, onEdit, onChange, onCopy, onRemove }: {
   const parts = [...(r.trigger ? [describe(r.trigger)] : []), ...r.conditions.map(describe)];
   const name = r.name || parts.join(", ") || t.automations.always;
   return (
-    <div data-bar={now ? "on" : ""} className={cn("flex min-h-[46px] items-center gap-2 border-s-4 border-transparent bg-panel py-1.5 ps-1.5 pe-2.5 tight:flex-wrap", now && "border-live")}>
+    <div data-bar={now ? "on" : ""} className={cn("flex min-h-20 items-center gap-3 border-s-4 border-transparent bg-room py-3 ps-2 pe-3 hover:bg-panel tight:flex-wrap", now && "border-live")}>
       <button
         type="button"
         aria-label={`${t.profiles.drag}: ${name}`}
@@ -199,10 +200,10 @@ function Row({ rule: r, grip, onMove, onEdit, onChange, onCopy, onRemove }: {
       >
         <DotsSixVerticalIcon weight="bold" />
       </button>
-      <button type="button" data-main="" onClick={onEdit} className={cn("me-auto min-w-0 rounded-md text-start leading-8 wrap-anywhere tight:flex-1", !r.enabled && "text-ink-3")}>
+      <button type="button" data-main="" onClick={onEdit} className={cn("me-auto min-w-0 flex-1 rounded-md text-start text-body leading-9 wrap-anywhere", !r.enabled && "text-ink-3")}>
         {r.name && (
-          <b className="me-2 font-semibold">
-            <bdi>{r.name}</bdi>:
+          <b className="block font-bold leading-6">
+            <bdi>{r.name}</bdi>
           </b>
         )}
         {parts.length ? `${t.automations.when} ` : t.automations.always}
@@ -211,7 +212,8 @@ function Row({ rule: r, grip, onMove, onEdit, onChange, onCopy, onRemove }: {
             {i > 0 && (r.join === "any" && !(r.trigger && i === 1) ? ` ${t.automations.or} ` : ` ${t.automations.and} `)}
             <Token off={!r.enabled}>{p}</Token>
           </span>
-        ))}{" "}
+        ))}
+        {parts.length ? ", " : " "}
         <ActionText action={r.action} off={!r.enabled} />
       </button>
       {applies && (
@@ -221,7 +223,7 @@ function Row({ rule: r, grip, onMove, onEdit, onChange, onCopy, onRemove }: {
       <Menu
         align="end"
         trigger={
-          <IconButton label={`${t.common.more}: ${name}`}>
+          <IconButton label={`${t.common.more} · ${name}`}>
             <DotsThreeIcon weight="bold" />
           </IconButton>
         }

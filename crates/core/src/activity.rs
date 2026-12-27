@@ -106,6 +106,10 @@ pub enum Timer {
     },
 }
 
+/// A picture that is still only on the user's computer. The window uploads it before the profile is
+/// saved, so it can be in a draft. It means nothing to Discord and is never sent.
+pub const LOCAL_PICTURE: &str = "local:";
+
 /// An activity as the user writes it. Text fields may contain variables.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "ts", derive(ts_rs::TS), ts(export))]
@@ -114,7 +118,7 @@ pub struct Activity {
     /// Own Discord application. Empty uses the one from settings.
     pub app_id: String,
     pub kind: ActivityKind,
-    /// Empty shows the Discord application's own name.
+    /// Empty shows the name of the Discord application, or of Presence Studio for the shared one.
     pub name: String,
     pub details: String,
     pub details_url: String,

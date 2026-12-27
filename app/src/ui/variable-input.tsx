@@ -5,11 +5,10 @@ import type { VarInfo } from "@bindings/VarInfo";
 import { useModel } from "@/engine/store";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
+import { type LivePart, livePrefix, splitLiveText } from "@/lib/live-text";
 import { zoom } from "@/lib/size";
 import { inputClass } from "./input";
 import { menuItem } from "./menu";
-
-const TOKEN = /\{([a-z]*)(\|[^{}]*)?\}/g;
 
 /** What a variable shows right now, or an example, or that it is switched off. */
 export function useVariables() {
@@ -30,6 +29,19 @@ export type LiveVar = VarInfo & { value?: string; off: boolean };
 export const variableHint = (v: LiveVar) =>
   v.off ? t.vars.off : v.value ? t.vars.now(v.value) : t.vars.example(v.example);
 
+function explain(part: LivePart, info: LiveVar | undefined, fallback: string | undefined, hidden: boolean) {
+  const s = t.vars;
+  const label = s.names[part.name];
+  // The clock always has an answer.
+  if (part.name === "time" || part.name === "date" || part.name === "weekday") return s.fromClock(label);
+  const source = !info || info.off ? s.switchedOff(label)
+    : hidden && info.source !== "builtin" ? s.privateValue(label)
+    : part.name === "elapsed" || part.name === "remaining" ? s.fromTimer(label)
+    : s.origin[info.source](label);
+  const other = part.fallback ?? fallback;
+  return source + " " + (other === undefined ? s.skipLine : other.trim() ? s.useInstead(other) : s.skipValue);
+}
+
 interface Props extends Omit<ComponentProps<"input">, "value" | "onChange"> {
   value: string;
   onChange: (value: string) => void;
@@ -40,26 +52,30 @@ interface Props extends Omit<ComponentProps<"input">, "value" | "onChange"> {
   lead?: string;
 }
 
-/**
- * A text field that marks variables and completes them after `{`. The marks are drawn under a
- * normal input with the same text, so the caret, selection and undo stay native.
- */
+/** The paper labels are visible only at rest. Focus always reveals the native editable input. */
 export function VariableInput({ value, onChange, max, onActive, lead, className, onFocus, onBlur, ...props }: Props) {
   const listId = useId();
+  const helpId = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [scroll, setScroll] = useState(0);
   const [caret, setCaret] = useState<number | null>(null);
   const [active, setActive] = useState(0);
   const [closedAt, setClosedAt] = useState<string | null>(null);
-  const counted = !lead || value.length > max * 0.75;
+  const counted = value.length > max * 0.75;
   const variables = useVariables();
-
-  const typed = caret === null ? null : /\{([a-z]*)$/i.exec(value.slice(0, caret));
-  const found = typed ? variables.filter((v) => v.name.startsWith(typed[1]!.toLowerCase())) : [];
+  const fallbacks = useModel((m) => m.settings.fallbacks);
+  const hidden = useModel((m) => m.state.private);
+  const parts = useMemo(() => splitLiveText(value), [value]);
+  const tokens = useMemo(() => parts.filter((part): part is LivePart => typeof part !== "string"), [parts]);
+  const marked = tokens.length > 0 || value.includes("{{") || value.includes("}}");
+  // At a boundary prefer the token to the right. In ordinary text explain the closest preceding value.
+  const part = caret === null ? tokens[0] : tokens.findLast((p) => p.start <= caret) ?? tokens[0];
+  const help = part && explain(part, variables.find((v) => v.name === part.name), fallbacks[part.name], hidden);
+  const typed = caret === null ? null : livePrefix(value, caret);
+  const found = typed === null ? [] : variables.filter((v) => v.name.startsWith(typed.toLowerCase()));
   const open = found.length > 0 && closedAt !== value;
   const choice = Math.min(active, found.length - 1);
 
-  useEffect(() => setActive(0), [typed?.[1]]);
+  useEffect(() => setActive(0), [typed]);
 
   // The list lies above everything, because the editor scrolls and would cut it off.
   const [place, setPlace] = useState<CSSProperties>();
@@ -84,14 +100,13 @@ export function VariableInput({ value, onChange, max, onActive, lead, className,
 
   const read = () => {
     const el = input.current;
-    if (!el) return;
+    if (!el || el !== document.activeElement) return;
     setCaret(el.selectionStart === el.selectionEnd ? el.selectionStart : null);
-    setScroll(el.scrollLeft);
   };
   const complete = (name: Var) => {
-    if (!typed || caret === null) return;
-    const from = caret - typed[0].length;
-    const rest = value.slice(caret).replace(/^[a-z]*\}/, "");
+    if (typed === null || caret === null) return;
+    const from = caret - typed.length - 1;
+    const rest = value.slice(caret);
     onChange(`${value.slice(0, from)}{${name}}${rest}`);
     const to = from + name.length + 2;
     requestAnimationFrame(() => {
@@ -101,116 +116,99 @@ export function VariableInput({ value, onChange, max, onActive, lead, className,
   };
 
   return (
-    <div className="relative min-w-0 flex-1">
-      {lead && (
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 start-[9px] z-10 flex items-center text-xs text-ink-3">
-          {lead}
-        </span>
-      )}
-      <input
-        ref={input}
-        data-surface=""
-        autoComplete="off"
-        spellCheck={false}
-        dir="auto"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-autocomplete="list"
-        aria-activedescendant={open ? `${listId}-${choice}` : undefined}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value);
-          setClosedAt(null);
-          requestAnimationFrame(read);
-        }}
-        onSelect={read}
-        onScroll={read}
-        onFocus={(e) => {
-          onActive?.(e.currentTarget);
-          onFocus?.(e);
-        }}
-        onBlur={(e) => {
-          setCaret(null);
-          onBlur?.(e);
-        }}
-        onKeyDown={(e) => {
-          if (!open || e.nativeEvent.isComposing) return;
-          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-            e.preventDefault();
-            setActive((choice + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length);
-          } else if (e.key === "Enter" || e.key === "Tab") {
-            e.preventDefault();
-            complete(found[choice]!.name);
-          } else if (e.key === "Escape") {
-            e.preventDefault();
-            e.stopPropagation();
-            setClosedAt(value);
-          }
-        }}
-        className={cn(inputClass, "text-transparent caret-ink selection:text-glass", counted && "pr-15 rtl:pr-[9px] rtl:pl-15", lead && "pl-19 rtl:pr-19", lead && !counted && "rtl:pl-[9px]", className)}
-        {...props}
-      />
-      <div
-        aria-hidden
-        data-marks=""
-        dir="auto"
-        className={cn("pointer-events-none absolute inset-y-0 right-[9px] left-[9px] flex items-center overflow-hidden text-md", counted && "right-15 rtl:right-[9px] rtl:left-15", lead && "left-19 rtl:right-19", lead && !counted && "rtl:left-[9px]")}
-      >
-        <span className="whitespace-pre" style={{ translate: `${-scroll}px 0` }}>
-          <Marked text={value} known={variables} />
-        </span>
+    <>
+      <div className="live-field relative min-w-0 flex-1" data-readable={marked || undefined}
+        data-counted={counted || undefined} data-lead={lead ? true : undefined}>
+        {lead && (
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 start-[9px] z-10 flex items-center text-xs text-ink-3">
+            {lead}
+          </span>
+        )}
+        <input
+          ref={input}
+          data-surface=""
+          autoComplete="off"
+          spellCheck={false}
+          dir="auto"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls={open ? listId : undefined}
+          aria-autocomplete="list"
+          aria-activedescendant={open ? `${listId}-${choice}` : undefined}
+          value={value}
+          onChange={(e) => {
+            onChange(e.target.value);
+            setClosedAt(null);
+            read();
+          }}
+          onSelect={read}
+          onFocus={(e) => {
+            read();
+            onActive?.(e.currentTarget);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setCaret(null);
+            onBlur?.(e);
+          }}
+          onKeyDown={(e) => {
+            if (!open || e.nativeEvent.isComposing) return;
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((choice + (e.key === "ArrowDown" ? 1 : found.length - 1)) % found.length);
+            } else if (e.key === "Enter" || e.key === "Tab") {
+              e.preventDefault();
+              complete(found[choice]!.name);
+            } else if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              setClosedAt(value);
+            }
+          }}
+          className={cn(inputClass, "px-2", className)}
+          {...props}
+          aria-describedby={[props["aria-describedby"], help && helpId].filter(Boolean).join(" ") || undefined}
+        />
+        {marked && (
+          <div aria-hidden data-marks="" dir="auto" className="pointer-events-none absolute inset-y-0 flex items-center overflow-hidden text-md">
+            <span className="truncate">
+              {parts.map((p) => typeof p === "string" ? p : (
+                <bdi key={p.start} className="live-paper">{t.vars.names[p.name]}</bdi>
+              ))}
+            </span>
+          </div>
+        )}
+        {counted && (
+          <span aria-hidden className={cn("nums pointer-events-none absolute inset-y-0 end-[9px] flex items-center text-xs text-ink-3", value.length > max && "font-semibold text-bad")}>
+            <bdi dir="ltr">{value.length}/{max}</bdi>
+          </span>
+        )}
+        {open && place && createPortal(
+          <ul id={listId} role="listbox" aria-label={t.vars.title} style={place} data-surface="" className="zoomed fixed z-50 overflow-y-auto rounded-lg bg-glass p-1 shadow-pop">
+            {found.map((v, i) => (
+              <li
+                key={v.name}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === choice}
+                data-highlighted={i === choice || undefined}
+                ref={i === choice ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  complete(v.name);
+                }}
+                onPointerMove={() => i !== choice && setActive(i)}
+                className={menuItem}
+              >
+                <bdi className="min-w-0 truncate font-semibold">{t.vars.names[v.name]}</bdi>
+                <span dir="ltr" className="ms-auto shrink-0 text-xs text-ink-2">{`{${v.name}}`}</span>
+              </li>
+            ))}
+          </ul>,
+          document.body,
+        )}
       </div>
-      {counted && (
-        <span aria-hidden dir="ltr" className={cn("nums pointer-events-none absolute inset-y-0 end-[9px] flex items-center text-xs text-ink-3", value.length > max && "font-semibold text-bad")}>
-          {value.length}/{max}
-        </span>
-      )}
-      {open && place && createPortal(
-        <ul id={listId} role="listbox" aria-label={t.vars.title} style={place} data-surface="" className="zoomed fixed z-50 overflow-y-auto rounded-lg bg-glass p-1 shadow-pop">
-          {found.map((v, i) => (
-            <li
-              key={v.name}
-              id={`${listId}-${i}`}
-              role="option"
-              aria-selected={i === choice}
-              data-highlighted={i === choice || undefined}
-              ref={i === choice ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
-              onPointerDown={(e) => {
-                e.preventDefault();
-                complete(v.name);
-              }}
-              onPointerMove={() => i !== choice && setActive(i)}
-              className={menuItem}
-            >
-              <span>{`{${v.name}}`}</span>
-              <span dir="auto" className="ms-auto truncate ps-4 text-xs text-ink-2">{variableHint(v)}</span>
-            </li>
-          ))}
-        </ul>,
-        document.body,
-      )}
-    </div>
+      <span id={helpId} className="live-explain" title={help}><bdi>{help}</bdi></span>
+    </>
   );
-}
-
-function Marked({ text, known }: { text: string; known: LiveVar[] }) {
-  const parts = [];
-  let at = 0;
-  for (const match of text.matchAll(TOKEN)) {
-    const v = known.find((k) => k.name === match[1]);
-    parts.push(text.slice(at, match.index));
-    parts.push(
-      <span
-        key={match.index}
-        // A shadow instead of padding, so that the text keeps the width it has in the input.
-        className={cn("rounded-sm", v ? "bg-ink text-glass shadow-[0_0_0_2px_var(--ink)]" : "text-bad underline decoration-wavy")}
-      >
-        {match[0]}
-      </span>,
-    );
-    at = match.index + match[0].length;
-  }
-  parts.push(text.slice(at));
-  return parts;
 }

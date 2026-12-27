@@ -9,6 +9,7 @@
     "category": "Utility",
     "shortDescription": "Create, customise and automate your Discord Rich Presence",
     "longDescription": "Presence Studio shows what you are doing on your Discord profile, the way you want it. Write it yourself or let your apps and rules decide. Not affiliated with Discord.",
+    "macOS": { "signingIdentity": "-" },
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
       "nsis": {

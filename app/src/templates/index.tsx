@@ -1,12 +1,13 @@
-import { DownloadSimpleIcon, MagnifyingGlassIcon, StarIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, DownloadSimpleIcon, InfoIcon, MagnifyingGlassIcon, StarIcon } from "@phosphor-icons/react";
 import { type KeyboardEvent, useMemo, useState } from "react";
 import { ProfilePicture } from "@/art";
 import { call, editLibrary, useModel } from "@/engine/store";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { focusSoon } from "@/lib/focus";
+import { artOrigin } from "@/lib/motion";
 import { openFile } from "@/lib/native";
-import { PresenceCard } from "@/studio/card";
+import { Sample } from "@/studio/sample";
 import { Button } from "@/ui/button";
 import { Dialog } from "@/ui/dialog";
 import { IconButton } from "@/ui/icon-button";
@@ -27,6 +28,19 @@ export function Templates() {
   const [id, setId] = useState(catalogue.find((x) => x.id === "coding")?.id);
   /** Shown in a dialog: an imported one, or the chosen one where there is no room beside the list. */
   const [viewed, setViewed] = useState<Template | null>(null);
+  const [adding, setAdding] = useState(false);
+  const openTemplate = async (x: Template) => {
+    if (adding) return;
+    setAdding(true);
+    try {
+      const source = viewed === x && viewing ? '[role="dialog"] .work-sample'
+        : chosen === x && !document.documentElement.hasAttribute("data-flow") ? ".gallery-proof .work-sample"
+        : `.gallery [data-row="${CSS.escape(x.id)}"] .shelf-art`;
+      await addTemplate(x, true, artOrigin(source));
+    } finally {
+      setAdding(false);
+    }
+  };
   const [viewing, setViewing] = useState(false);
   const view = (x: Template) => {
     setViewed(x);
@@ -76,12 +90,12 @@ export function Templates() {
     focusSoon(`[data-row="${next.id}"] [data-main]`);
   };
 
-  const groups: Group[] = ["all", ...(favorites.length ? (["favorites"] as const) : []), ...CATEGORIES];
+  const groups: Group[] = ["all", ...(favorites.length || group === "favorites" ? (["favorites"] as const) : []), ...CATEGORIES];
   const groupName = (g: Group) => (g === "all" ? t.profiles.all : g === "favorites" ? t.templates.favorites : t.templates.categories[g]);
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] flow:block flow:overflow-y-auto">
-      <PageHeader title={t.templates.title} subtitle={t.templates.subtitle}>
-        <div className="relative w-56">
+    <div className="work-page">
+      <PageHeader title={t.templates.title} subtitle={<bdi>{t.templates.subtitle}</bdi>}>
+        <div className="relative w-48 max-w-full">
           <MagnifyingGlassIcon className="pointer-events-none absolute start-2 top-1.5 size-4 text-ink-3" />
           <Input type="search" className="ps-8" aria-label={t.common.search} placeholder={t.common.search} value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>
@@ -90,35 +104,26 @@ export function Templates() {
           value={group}
           onChange={setGroup}
           options={groups.map((value) => ({ value, label: groupName(value) }))}
-          className="hidden tight:inline-flex"
         />
         <Button onClick={load}>
           <DownloadSimpleIcon />
           {t.templates.import}
         </Button>
       </PageHeader>
-      <div className="stage grid min-h-0 grid-cols-[148px_minmax(0,1fr)_minmax(300px,380px)] narrow:grid-cols-[124px_minmax(0,1fr)_272px] tight:grid-cols-1">
-        <nav aria-label={t.templates.category} className="overflow-y-auto px-3 pb-4 narrow:pe-1 tight:hidden">
-          {groups.map((g) => (
-            <button
-              key={g}
-              type="button"
-              aria-current={g === group || undefined}
-              onClick={() => setGroup(g)}
-              className="block w-full rounded-md px-3 py-1 text-start narrow:px-2 text-sm font-medium text-ink-2 hover:bg-key hover:text-ink aria-[current]:bg-key aria-[current]:font-semibold aria-[current]:text-ink"
-            >
-              {groupName(g)}
-            </button>
-          ))}
-        </nav>
+      <div className="gallery">
         <div className="min-h-0 overflow-y-auto pb-6">
-          {!shown.length && <p className="px-3 py-2 text-ink-2">{t.common.nothingFound(query)}</p>}
+          {!shown.length && (
+            <div role="status" className="work-blank">
+              <p>{query ? t.common.nothingFound(query) : t.workshop.emptyTemplates}</p>
+              {(query || group !== "all") && <Button onClick={() => { setGroup("all"); setQuery(""); }}>{t.profiles.all}</Button>}
+            </div>
+          )}
           <p id="template-keys" className="sr-only">
             {t.templates.keys}
           </p>
           <ul onKeyDown={onKey}>
-            {shown.map((x, i) => (
-              <li key={x.id} data-row={x.id} className={cn("group relative", i % 2 === 0 && "bg-panel")}>
+            {shown.map((x) => (
+              <li key={x.id} data-row={x.id} className="group relative">
                 <button
                   type="button"
                   data-main=""
@@ -127,39 +132,49 @@ export function Templates() {
                   tabIndex={x === chosen ? 0 : -1}
                   onClick={() => {
                     setId(x.id);
-                    if (document.documentElement.hasAttribute("data-tight")) view(x);
+                    if (document.documentElement.hasAttribute("data-flow")) view(x);
                   }}
-                  onDoubleClick={() => void addTemplate(x)}
+                  onDoubleClick={() => void openTemplate(x)}
                   data-bar={x === chosen ? "on" : ""}
-                  className="grid w-full grid-cols-[40px_minmax(0,1fr)] items-center gap-3 border-s-4 border-transparent py-2 ps-2 pe-10 text-start hover:bg-key focus-visible:-outline-offset-2 aria-pressed:border-ink aria-pressed:bg-key"
+                  className="gallery-row"
                 >
-                  <span className="size-10 overflow-hidden">
+                  <span className="shelf-art">
                     <ProfilePicture icon={x.icon} color={TILES[x.category]} />
                   </span>
                   <span className="min-w-0">
-                    <b className="block font-semibold">{x.name}</b>
-                    <span className="line-clamp-2 text-sm leading-[1.3] text-ink-2">{x.description}</span>
+                    <b className="block truncate font-bold text-body"><bdi>{x.name}</bdi></b>
+                    <span className="line-clamp-2 text-sm leading-[1.3] text-ink-2"><bdi>{x.description}</bdi></span>
                   </span>
                 </button>
                 <IconButton
                   label={favorites.includes(x.id) ? t.profiles.unfavoriteOf(x.name) : t.profiles.favoriteOf(x.name)}
                   tabIndex={x === chosen ? 0 : -1}
                   onClick={() => star(x)}
-                  className={cn("absolute end-2 top-3.5", !favorites.includes(x.id) && x !== chosen && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
+                  className={cn("absolute end-10 top-1/2 -translate-y-1/2", !favorites.includes(x.id) && x !== chosen && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
                 >
                   <StarIcon weight={favorites.includes(x.id) ? "fill" : "regular"} />
+                </IconButton>
+                <IconButton
+                  className="absolute end-1.5 top-1/2 -translate-y-1/2 text-act"
+                  label={t.templates.use + " · " + x.name}
+                  tabIndex={x === chosen ? 0 : -1}
+                  idle={adding}
+                  onClick={() => void openTemplate(x)}
+                >
+                  <ArrowRightIcon weight="bold" className="rtl:-scale-x-100" />
                 </IconButton>
               </li>
             ))}
           </ul>
         </div>
         {chosen && (
-          <aside aria-label={t.templates.preview} className="flex min-h-0 flex-col gap-4 overflow-y-auto px-5 pb-6 narrow:px-4 tight:hidden">
-            <Details template={chosen} />
-            <Button variant="primary" size="lg" onClick={() => void addTemplate(chosen)}>
-              {t.templates.use}
+          <aside aria-label={t.templates.preview} className="gallery-proof">
+            <div key={chosen.id} className="grid min-h-0 content-start gap-2 overflow-y-auto">
+              <Details template={chosen} caption />
+            </div>
+            <Button variant="primary" size="lg" busy={adding} onClick={() => void openTemplate(chosen)}>
+              {t.templates.use} <ArrowRightIcon className="rtl:-scale-x-100" />
             </Button>
-            <Hint>{t.templates.checked}</Hint>
           </aside>
         )}
       </div>
@@ -167,7 +182,7 @@ export function Templates() {
         open={viewing}
         onClose={() => setViewing(false)}
         title={viewed?.name ?? ""}
-        description={viewed?.description}
+        description={viewed?.description && <bdi>{viewed.description}</bdi>}
         footer={
           <>
             <Button variant="quiet" onClick={() => setViewing(false)}>
@@ -178,7 +193,7 @@ export function Templates() {
               data-first=""
               onClick={() => {
                 setViewing(false);
-                if (viewed) void addTemplate(viewed);
+                if (viewed) void openTemplate(viewed);
               }}
             >
               {t.templates.use}
@@ -197,21 +212,25 @@ export function Templates() {
   );
 }
 
-function Details({ template: x }: { template: Template }) {
+function Details({ template: x, caption }: { template: Template; caption?: boolean }) {
   const variables = useModel((m) => m.variables);
   const appId = useModel((m) => m.settings.appId);
   const card = useMemo(() => example(x, variables, appId), [x, variables, appId]);
   return (
     <>
-      <div className="bg-glass px-4 pt-3 pb-4" data-surface="">
-        <PresenceCard activity={card} frozenAt={useMemo(() => Date.now(), [x])} />
-      </div>
-      {x.needs.length > 0 && <p className="text-sm text-ink-2">{t.templates.needs(x.needs.map((n) => t.templates.need[n]).join(", "))}</p>}
+      <Sample activity={card} artwork={x.icon} />
+      {caption && (
+        <div className="gallery-caption mt-2 grid gap-2">
+          <h2 className="text-[24px] leading-tight font-bold wrap-anywhere"><bdi>{x.name}</bdi></h2>
+          <p className="text-ink-2"><bdi>{x.description}</bdi></p>
+        </div>
+      )}
+      {x.needs.length > 0 && <p className="flex items-start gap-1.5 text-sm text-ink-2"><InfoIcon aria-hidden size={16} className="mt-px shrink-0" /><bdi>{t.templates.needs(x.needs.map((n) => t.templates.need[n]).join(", "))}</bdi></p>}
       {x.activity.buttons.length > 0 && (
         <dl className="grid gap-1 text-sm">
-          {x.activity.buttons.map((b) => (
-            <div key={b.url} className="flex gap-2">
-              <dt dir="auto" className="shrink-0 font-medium">
+          {x.activity.buttons.map((b, i) => (
+            <div key={i} className="flex min-w-0 gap-2">
+              <dt dir="auto" className="max-w-[46%] shrink-0 truncate font-medium">
                 {b.label}
               </dt>
               <dd className="truncate text-ink-2">{b.url}</dd>

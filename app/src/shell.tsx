@@ -1,79 +1,64 @@
-import { CaretDownIcon, CircleHalfIcon, CopySimpleIcon, MinusIcon, SquareIcon, WarningIcon, XIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon, CopySimpleIcon, GearSixIcon, ListIcon, MinusIcon, SquareIcon, WarningIcon, XIcon,
+} from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { Mark } from "@/art";
 import { inApp } from "@/engine/transport";
-import { type Page, call, changeSettings, get, go, useModel } from "@/engine/store";
-import { t } from "@/i18n";
+import { type Page, call, go, useModel } from "@/engine/store";
+import { direction, t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { platform, windowAction } from "@/lib/native";
-import { ConnectionStatus } from "@/studio/connection";
+import { Output } from "@/studio/output";
 import { heading, keepFocus } from "@/lib/focus";
 import { Button } from "@/ui/button";
 import { Menu } from "@/ui/menu";
-import { Tooltip } from "@/ui/tooltip";
 import { attempt } from "@/ui/toast";
 
-const TABS: Page[] = ["studio", "profiles", "templates", "automations", "apps", "settings"];
-const cap = "grid w-11 shrink-0 place-items-center text-ink-2 hover:bg-key hover:text-ink focus-visible:-outline-offset-3 [&_svg]:size-3.5";
+const pages: Page[] = ["studio", "profiles", "templates", "apps", "automations", "settings"];
+const cap = "grid w-[46px] shrink-0 place-items-center text-ink-2 hover:bg-key hover:text-ink focus-visible:-outline-offset-3 [&_svg]:size-3.5";
 
 export function TitleBar({ bare }: { bare?: boolean }) {
   const page = useModel((m) => m.page);
+  const welcome = useModel((m) => m.status === "ready" && !m.settings.onboarded);
   const update = useModel((m) => !!m.state?.update);
-  const dark = useModel((m) => (m.settings ? document.documentElement.dataset.theme === "dark" : true));
+  const item = (p: Page) => ({ label: p === "apps" ? t.workshop.linked : p === "automations" ? t.workshop.schedules : t.nav[p], current: p === page, onClick: () => go(p) });
+  const badge = update && <span role="img" aria-label={t.settings.sections.updates} data-mark="" className="absolute end-1 top-1 size-2 rounded-full bg-act" />;
+  const brand = <><Mark className="size-6 shrink-0" /><span>{t.app}</span></>;
+
   return (
-    // The window is moved by the empty parts of the bar.
-    <header data-tauri-drag-region className={cn("flex h-10 items-stretch bg-panel", platform === "macos" && inApp && "ps-[calc(76px/var(--zoom))]")}>
-      <span role="img" aria-label={t.app} className="pointer-events-none grid w-12 shrink-0 place-items-center tight:w-10">
-        <Mark className="size-[18px]" />
-      </span>
-      {!bare && (
+    <header data-tauri-drag-region dir="ltr" className={cn("cut-bar", platform === "macos" && inApp && "pl-[calc(76px/var(--zoom))]")}>
+      {bare ? <span className="cut-brand pointer-events-none">{brand}</span> : (
         <>
-          <nav aria-label={t.nav.main} className="flex tight:hidden">
-            {TABS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                aria-current={page === p ? "page" : undefined}
-                onClick={() => go(p)}
-                className="relative px-3 font-medium text-ink-3 transition-colors hover:text-ink focus-visible:-outline-offset-3 aria-[current]:bg-room aria-[current]:font-semibold aria-[current]:text-ink"
-              >
-                {t.nav[p]}
-                {p === "settings" && update && <span role="img" aria-label={t.settings.sections.updates} data-mark="" className="absolute end-1 top-2 size-1.5 bg-ink" />}
-              </button>
-            ))}
-          </nav>
-          {/* With little room the pages are in a menu, so that the window can still be moved and closed. */}
-          <nav aria-label={t.nav.main} className="hidden min-w-0 tight:flex">
+          <nav className="cut-home" aria-label={t.nav.main}>
+            <button type="button" className="cut-brand" title={t.nav.studio}
+              onClick={() => go("studio")} aria-current={page === "studio" ? "page" : undefined}>{brand}</button>
             <Menu
-              trigger={
-                <button type="button" aria-label={`${t.nav.pages}: ${t.nav[page]}`} className="flex min-w-0 items-center gap-1.5 bg-room px-3 font-semibold hover:bg-key focus-visible:-outline-offset-3 data-popup-open:bg-key">
-                  <span className="truncate">{t.nav[page]}</span>
-                  <CaretDownIcon weight="bold" className="size-3 shrink-0" />
-                </button>
-              }
-              entries={TABS.map((p) => ({ label: t.nav[p], current: p === page, onClick: () => go(p) }))}
+              trigger={<button className="cut-pages" type="button" aria-label={t.nav.pages} title={t.nav.pages}>
+                <ListIcon size={19} weight="bold" />{badge}
+              </button>}
+              entries={pages.map(item)}
             />
           </nav>
-          <div className="pointer-events-none min-w-0 flex-1" />
-          <ConnectionStatus />
-          <Tooltip text={t.settings.general.theme} side="bottom">
-            <button
-              type="button"
-              aria-label={`${t.settings.general.theme}: ${dark ? t.settings.general.themes.light : t.settings.general.themes.dark}`}
-              className={cap}
-              onClick={() => attempt(() => changeSettings({ appearance: { ...appearance(), theme: dark ? "light" : "dark" } }))}
-            >
-              <CircleHalfIcon />
+          <Output />
+          <nav dir={direction()} aria-label={t.nav.pages} className="cut-nav">
+            <Menu trigger={
+              <button type="button" aria-current={page === "automations" || page === "apps" ? "page" : undefined}>
+                {t.cutout.automatic}<CaretDownIcon size={13} weight="bold" />
+              </button>
+            } entries={[item("apps"), item("automations")]} />
+            <button type="button" onClick={() => go("settings")} aria-current={page === "settings" ? "page" : undefined}>
+              <GearSixIcon size={17} />{t.nav.settings}{badge}
             </button>
-          </Tooltip>
+          </nav>
         </>
       )}
-      {bare && <div className="pointer-events-none flex-1" />}
-      {platform === "windows" && inApp && <Caption />}
+      {bare && welcome && (
+        <span data-tauri-drag-region dir={direction()} className="cut-intro">{t.cutout.welcome}</span>
+      )}
+      {platform === "windows" && inApp && <div className="cut-caps"><Caption /></div>}
     </header>
   );
 }
-const appearance = () => get().settings.appearance;
 
 function Caption() {
   const [max, setMax] = useState(false);

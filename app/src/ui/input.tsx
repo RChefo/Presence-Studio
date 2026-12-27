@@ -3,10 +3,10 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export const inputClass =
-  "h-7 w-full min-w-0 rounded-t-md border-b border-edge bg-well px-[9px] text-md text-ink " +
+  "h-8 w-full min-w-0 rounded-md border border-edge bg-well px-[9px] text-md text-ink " +
   "placeholder:text-ink-3 placeholder:opacity-100 hover:border-ink " +
   "focus:outline-2 focus:-outline-offset-1 focus:outline-focus " +
-  "aria-invalid:border-b-2 aria-invalid:border-bad " +
+  "aria-invalid:border-bad aria-invalid:shadow-[inset_0_0_0_1px_var(--bad)] " +
   "disabled:border-dashed disabled:bg-transparent disabled:text-ink-3";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
@@ -17,7 +17,7 @@ export function Problem({ id, children }: { id?: string; children: ReactNode }) 
   return (
     <p id={id} className="flex items-start gap-1.5 text-sm font-medium text-bad">
       <WarningIcon weight="bold" className="mt-0.5 size-3.5 shrink-0" />
-      <span>{children}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
     </p>
   );
 }

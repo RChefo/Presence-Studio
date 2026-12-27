@@ -64,10 +64,12 @@ export async function open(page: Page, url: string) {
   await page.locator("main > *").first().waitFor({ state: "attached" });
 }
 
-export const test = base.extend<{ discord: Discord; empty: Page; studio: Page }, { server: { url: string; discord: Discord } }>({
+export const test = base.extend<{ discord: Discord; empty: Page; studio: Page }, { source: boolean; server: { url: string; discord: Discord } }>({
+  /** A build without a Discord application ID, as from the source. */
+  source: [false, { scope: "worker", option: true }],
   server: [
-    async ({}, use, info) => {
-      const name = `w${info.parallelIndex}`;
+    async ({ source }, use, info) => {
+      const name = `${source ? "source-" : ""}w${info.parallelIndex}`;
       const dir = join(data, name);
       const engine = (...args: string[]) => spawnSync(program, args, { env: { ...process.env, PRESENCE_STUDIO_DIR: dir } });
       // One may be left from a run that was interrupted.
@@ -87,6 +89,8 @@ export const test = base.extend<{ discord: Discord; empty: Page; studio: Page },
     const problems: string[] = [];
     page.on("pageerror", (e) => problems.push(e.message));
     page.on("console", (m) => m.type() === "error" && !/404|has to be an address|not json at all|JSON Parse error|refused by the test/.test(m.text()) && problems.push(m.text()));
+    // The first look still shows what the test before has left. Tests put their own answer over this.
+    await page.route("https://pictures.example/**", (r) => r.fulfill({ status: 404 }));
     await open(page, server.url);
     await call(page, "erase");
     await page.evaluate(() => localStorage.clear());
@@ -103,8 +107,20 @@ export const test = base.extend<{ discord: Discord; empty: Page; studio: Page },
     await call(page, "saveProfile", { profile: profile("Second", { details: "Two" }) });
     discord.lines.length = 0;
     await open(page, server.url);
-    await expect.poll(() => page.evaluate(() => window.studio.get().state.connection.type)).toBe("connected");
+    // The engine looks for Discord every 20 seconds at the latest.
+    await expect.poll(() => page.evaluate(() => window.studio.get().state.connection.type), { timeout: 25_000 }).toBe("connected");
     await use(page);
   },
 });
+/** The parts of the studio. */
+export const goLive = (page: Page) => page.locator("#go-live");
+/** The Discord card in the middle: what is being edited. */
+export const card = (page: Page) => page.locator(".cut-proof");
+/** The words beside the profile that say who sees it. */
+export const note = (page: Page) => page.locator(".cut-note");
+/** What the title bar says about Discord, whatever is being edited. */
+export const output = (page: Page) => page.getByRole("banner").getByRole("status");
+/** Open Timer, Buttons, Party size or More options. */
+export const pane = (page: Page, name: "timer" | "buttons" | "party" | "more") => page.locator(`#open-${name}`).click();
+export const openProfiles = (page: Page) => page.locator(".cut-switcher").click();
 export { expect };

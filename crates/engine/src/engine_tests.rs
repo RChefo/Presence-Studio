@@ -1308,3 +1308,38 @@ fn a_window_that_hung_and_was_closed_counts_as_closed() {
     r.later(COMING_BACK_MS + 1);
     assert!(r.engine.quit);
 }
+
+#[test]
+fn the_shared_application_never_puts_its_own_name_on_a_profile() {
+    const SHARED: &str = "123456789012345678";
+    const OWN: &str = "223456789012345678";
+    let mut r = Rig::new("shared-app");
+    r.engine.built_in_app = SHARED.into();
+    let shown = |r: &Rig| {
+        let shown = r.world.shown.borrow();
+        let (app, activity) = shown.last().unwrap();
+        (app.clone(), activity.as_ref().and_then(|a| a.name.clone()))
+    };
+    let activity = json!({ "details": "Reading" });
+    let id = r.profile("Secret plans", "Reading");
+    r.call("activate", json!({ "id": id, "hold": null }));
+    assert_eq!(shown(&r), (SHARED.into(), Some("Presence Studio".into())));
+    // The preview says the same.
+    let look = |r: &mut Rig| {
+        let p = json!({ "activity": activity, "profile": "", "subject": "" });
+        r.call("render", p)["rendered"]["name"].clone()
+    };
+    assert_eq!(look(&mut r), "Presence Studio");
+
+    // With an application of the user's own, Discord fills in the name it was registered with.
+    let mut settings = r.call("load", Value::Null)["settings"].clone();
+    settings["appId"] = json!(OWN);
+    r.call("setSettings", json!({ "settings": settings }));
+    assert_eq!(shown(&r), (OWN.into(), None));
+    assert_eq!(look(&mut r), Value::Null);
+
+    // And back.
+    settings["appId"] = json!("");
+    r.call("setSettings", json!({ "settings": settings }));
+    assert_eq!(shown(&r), (SHARED.into(), Some("Presence Studio".into())));
+}

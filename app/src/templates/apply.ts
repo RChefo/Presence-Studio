@@ -2,13 +2,17 @@ import type { Activity } from "@bindings/Activity";
 import type { Rendered } from "@bindings/Rendered";
 import type { VarInfo } from "@bindings/VarInfo";
 import { edit } from "@/engine/draft";
+import { get } from "@/engine/store";
 import { t } from "@/i18n";
+import { announce } from "@/lib/announce";
+import { splitLiveText } from "@/lib/live-text";
+import { carryArt } from "@/lib/motion";
 import { freeName } from "@/profiles/new";
 import { createProfile } from "@/studio/actions";
-import { say } from "@/ui/toast";
+import { holdTemplate } from "@/studio/preview";
 import { TILES, type Template } from "./format";
 
-export async function addTemplate(x: Template, open = true) {
+export async function addTemplate(x: Template, open = true, origin?: DOMRect) {
   const p = await createProfile({
     name: freeName(x.name),
     icon: x.icon,
@@ -20,8 +24,11 @@ export async function addTemplate(x: Template, open = true) {
     activity: x.activity,
   });
   if (p && open) {
+    const { variables, settings } = get();
+    holdTemplate(p.id, example(x, variables, settings.appId));
+    carryArt(p.id, origin);
     edit(p.id);
-    say(t.templates.added(p.name));
+    announce(t.templates.added(p.name));
   }
   return p;
 }
@@ -31,7 +38,11 @@ export function example({ activity: a, subject, name }: Template, variables: Var
   const values = new Map(variables.map((v) => [v.name as string, v.example]));
   if (subject) values.set("activity", subject);
   values.set("profile", name);
-  const fill = (s: string) => s.replace(/\{([a-z]+)(?:\|([^{}]*))?\}/g, (_, v: string, other?: string) => values.get(v) ?? other ?? "").trim() || null;
+  // One example app cannot suit every template. The words a template falls back to do.
+  const fill = (s: string) => splitLiveText(s).map((part) => {
+    if (typeof part === "string") return part;
+    return (part.name === "application" && part.fallback) || values.get(part.name) || part.fallback || "";
+  }).join("").trim() || null;
   const image = (i: Activity["large"]) => (i.src ? { src: i.src, text: fill(i.text), url: i.url || null } : null);
   const now = Date.now();
   const [startMs, endMs] =

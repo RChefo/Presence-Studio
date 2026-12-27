@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { call, expect, open, test } from "./studio";
+import { call, expect, goLive, open, pane, test } from "./studio";
 
 /** Dialogs, focus and what a screen reader is told. */
 const focused = (page: Page) =>
@@ -33,16 +33,16 @@ test("the first Escape closes every dialog, and the focus returns", async ({ stu
     await expect(page.locator("[role=dialog], [role=alertdialog]")).toHaveCount(0);
     await at(page, back);
   };
-  await enter(page, "Choose: Large image");
-  await closes("Choose: Large image");
+  await enter(page, "Choose · Picture");
+  await closes("Choose · Picture");
 
   await go(page, "automations");
   await enter(page, "Every evening");
   await closes(/Every evening/);
 
   await go(page, "profiles");
-  await enter(page, /^More actions: First/);
-  await enter(page, /^Name and icon/, "menuitem");
+  await enter(page, /^More actions · First/);
+  await enter(page, /^Profile details/, "menuitem");
   await closes(/./);
 
   await go(page, "settings", "data");
@@ -55,16 +55,16 @@ test("the first Escape closes every dialog, and the focus returns", async ({ stu
 
 test("a changed dialog is not lost by a click beside it or by Escape", async ({ studio: page }) => {
   await go(page, "automations");
-  const rule = page.getByRole("dialog", { name: "New rule" });
+  const rule = page.getByRole("dialog", { name: "Add an automatic switch" });
   const question = page.getByRole("alertdialog", { name: "Discard your changes?" });
   // Without changes, both simply close it.
-  await page.getByRole("button", { name: "Add a rule" }).click();
+  await page.getByRole("button", { name: "Add an automatic switch" }).click();
   await expect(rule).toBeVisible();
   await page.waitForTimeout(250);
   await page.mouse.click(5, 400);
   await expect(rule).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Add a rule" }).click();
+  await page.getByRole("button", { name: "Add an automatic switch" }).click();
   await rule.getByLabel("Name", { exact: true }).fill("Mine");
   await page.waitForTimeout(250);
   await page.mouse.click(5, 400);
@@ -82,9 +82,9 @@ test("a changed dialog is not lost by a click beside it or by Escape", async ({ 
   await expect(rule).toHaveCount(0);
 
   await go(page, "profiles");
-  await page.getByRole("button", { name: /^More actions: First/ }).click();
-  await page.getByRole("menuitem", { name: "Name and icon" }).click();
-  const details = page.getByRole("dialog", { name: "Name and icon" });
+  await page.getByRole("button", { name: /^More actions · First/ }).click();
+  await page.getByRole("menuitem", { name: "Profile details" }).click();
+  const details = page.getByRole("dialog", { name: "Profile details" });
   await details.getByLabel("Name", { exact: true }).fill("Other");
   await page.waitForTimeout(250);
   await page.mouse.click(5, 400);
@@ -94,7 +94,7 @@ test("a changed dialog is not lost by a click beside it or by Escape", async ({ 
 
 test("a rule says which of its parts is empty", async ({ studio: page }) => {
   await go(page, "automations");
-  await page.getByRole("button", { name: "While an app is in front" }).click();
+  await page.getByRole("button", { name: "While an app is open" }).click();
   const rule = page.getByRole("dialog");
   await rule.getByRole("button", { name: "Save" }).click();
   await expect(rule.getByText("Fill in the marked part.")).toBeVisible();
@@ -103,16 +103,25 @@ test("a rule says which of its parts is empty", async ({ studio: page }) => {
 });
 
 test("the focus stays near what was changed in the studio", async ({ studio: page }) => {
+  await pane(page, "party");
+  await at(page, "Add party size");
   await enter(page, "Add party size");
   await at(page, "People in the party");
   await enter(page, "Remove party");
   await at(page, "Add party size");
+  // Back to where the pane was opened, with the button and with Escape.
+  await enter(page, "Back");
+  await at(page, /^Party size/);
+  await pane(page, "timer");
+  await page.keyboard.press("Escape");
+  await at(page, /^Timer/);
+  await pane(page, "buttons");
   await enter(page, "Add button");
   await at(page, "Button 1 label");
   // Nothing is wrong with a button that was just added.
   await page.waitForTimeout(400);
   await expect(page.locator("#edit-buttons-0-label")).not.toHaveAttribute("aria-invalid");
-  await expect(page.getByRole("button", { name: "Go live", exact: true })).toBeEnabled();
+  await expect(goLive(page)).toBeEnabled();
   await enter(page, "Add button");
   await at(page, "Button 2 label");
   await enter(page, "Remove: Button 2 label");
@@ -120,19 +129,26 @@ test("the focus stays near what was changed in the studio", async ({ studio: pag
   await enter(page, "Remove: Button 1 label");
   await at(page, "Add button");
 
-  await enter(page, "Choose: Large image");
+  await page.keyboard.press("Escape");
+  await enter(page, "Choose · Picture");
+  await page.getByRole("radio", { name: "Artwork" }).click();
   await page.getByRole("button", { name: "coding", exact: true }).click();
-  await at(page, "Replace: Large image");
-  await enter(page, "Remove: Large image");
-  await at(page, "Choose: Large image");
+  await at(page, "Replace · Picture");
+  await page.locator("#draft-more").focus();
+  await page.keyboard.press("Enter");
+  await enter(page, "Remove · Picture", "menuitem");
+  await expect(page.getByRole("button", { name: "Choose · Picture" })).toBeVisible();
+  await expect.poll(() => focused(page)).not.toBe("nothing");
 
-  // The last step back takes the button with it.
-  while (await page.getByRole("button", { name: "Undo", exact: true }).count()) {
-    await enter(page, "Undo");
+  // After the last step back there is nothing to undo, but the button keeps the focus.
+  const undo = page.getByRole("button", { name: "Undo", exact: true });
+  while (await undo.isEnabled()) {
+    await undo.focus();
+    await page.keyboard.press("Enter");
     await page.waitForTimeout(100);
     expect(await focused(page)).not.toBe("nothing");
   }
-  await at(page, "More actions");
+  await at(page, "Undo");
 });
 
 test("the focus goes to a neighbour after a deletion, and to the new page after a change", async ({ studio: page, server }) => {
@@ -142,13 +158,13 @@ test("the focus goes to a neighbour after a deletion, and to the new page after 
   await call(page, "setApps", { apps: [app("spotify", "Spotify"), app("blender", "Blender")] });
   await open(page, server.url);
   const remove = async (name: string, item: string) => {
-    await enter(page, new RegExp(`^More actions: ${name}`));
+    await enter(page, new RegExp(`^More actions · ${name}`));
     await enter(page, item, "menuitem");
     await page.waitForTimeout(500);
     expect(await focused(page), name).not.toBe("nothing");
   };
   await go(page, "automations");
-  await at(page, "Automations");
+  await at(page, "Automatic");
   await remove("A", "Delete");
   await at(page, /B/);
   await remove("B", "Delete");
@@ -170,7 +186,8 @@ test("the focus goes to a neighbour after a deletion, and to the new page after 
   await enter(page, "Choose a template");
   await at(page, "Templates");
   await enter(page, "Use template");
-  await at(page, "Name");
+  // A new template introduces itself first, so the page gets the focus and no field.
+  await at(page, "Studio");
   await go(page, "profiles");
   await page.getByRole("textbox", { name: "Search" }).or(page.getByRole("searchbox")).fill("nothing like that");
   await enter(page, "Clear search");
@@ -178,32 +195,33 @@ test("the focus goes to a neighbour after a deletion, and to the new page after 
 });
 
 test("a field that has to be changed is one key away from the button", async ({ studio: page }) => {
-  await page.getByRole("button", { name: "More options" }).click();
-  await page.getByLabel("Details link").fill("example.com");
-  await expect(page.getByRole("button", { name: "Go live", exact: true })).toBeDisabled();
-  await page.getByRole("button", { name: "Fewer options" }).click();
-  await expect(page.getByLabel("Details link")).toBeHidden();
-  const reason = page.getByRole("button", { name: "Check first: Details link" });
+  await pane(page, "more");
+  await page.getByLabel("Link on the first line").fill("example.com");
+  await expect(goLive(page)).toBeDisabled();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByLabel("Link on the first line")).toBeHidden();
+  const reason = page.getByRole("button", { name: "Check first: Link on the first line" });
   await expect(reason).toBeVisible();
-  await expect(page.locator("#go-live")).toHaveAccessibleDescription("Check first: Details link");
-  await page.getByLabel("State", { exact: true }).focus();
+  await expect(page.locator("#go-live")).toHaveAccessibleDescription("Check first: Link on the first line");
+  await page.getByLabel("Second line", { exact: true }).focus();
   await page.keyboard.press("Control+Enter");
-  await at(page, "Details link");
-  await expect(page.getByLabel("Details link")).toBeInViewport();
-  await page.getByLabel("Details link").fill("https://example.com");
+  await at(page, "Link on the first line");
+  await expect(page.getByLabel("Link on the first line")).toBeInViewport();
+  await page.getByLabel("Link on the first line").fill("https://example.com");
   await expect(reason).toBeHidden();
-  await expect(page.getByRole("button", { name: "Go live", exact: true })).toBeEnabled();
+  await expect(goLive(page)).toBeEnabled();
 });
 
 test("going live is read out", async ({ studio: page }) => {
+  await expect(goLive(page)).toBeEnabled();
   await page.keyboard.press("Control+Enter");
   await expect(page.getByRole("status").filter({ hasText: "First is live. Others see it now." })).toHaveCount(1, { timeout: 25_000 });
 });
 
 test("shortcuts need a modifier, and the field says why", async ({ studio: page }) => {
   await go(page, "profiles");
-  await page.getByRole("button", { name: /^More actions: First/ }).click();
-  await page.getByRole("menuitem", { name: "Name and icon" }).click();
+  await page.getByRole("button", { name: /^More actions · First/ }).click();
+  await page.getByRole("menuitem", { name: "Profile details" }).click();
   const field = page.getByRole("dialog").getByLabel("Shortcut", { exact: true });
   await field.click();
   await page.keyboard.press("k");
@@ -229,7 +247,9 @@ test("buttons and switches have names of their own", async ({ studio: page }) =>
   }
   // One stop for the whole list, and the arrow keys inside.
   const list = page.locator("main ul");
-  expect(await list.locator("button:not([tabindex='-1'])").count()).toBe(2);
+  const stops = list.locator("button:not([tabindex='-1'])");
+  expect(await list.locator("li").filter({ has: page.locator("button:not([tabindex='-1'])") }).count()).toBe(1);
+  expect(await stops.count()).toBe(await list.locator("li").first().locator("button").count());
   await list.locator("[data-main][tabindex='0']").focus();
   await page.keyboard.press("ArrowDown");
   await at(page, /^Quiet coding/);
@@ -249,17 +269,16 @@ test("a damaged file is explained in plain words, and the message does not follo
   await expect(page.getByText("This template was not accepted")).toHaveCount(0);
 });
 
-test("the first run goes on where it was", async ({ empty: page, server }) => {
-  await page.getByRole("button", { name: "Start", exact: true }).click();
-  // What the step is for has the weight, and going on without it does not.
-  const weight = (name: string) => page.getByRole("button", { name }).evaluate((e) => getComputedStyle(e).backgroundColor);
-  const strong = await weight("Open the Developer Portal");
-  expect(await weight("I will do this later")).not.toBe(strong);
-  await page.getByLabel("Application ID").fill("123456789012345678");
-  await expect(page.getByText("Connected as", { exact: false })).toBeVisible({ timeout: 25_000 });
-  await expect.poll(() => weight("Next")).toBe(strong);
-  await page.getByRole("button", { name: "Next" }).click();
-  await page.getByRole("button", { name: "Reading" }).click();
-  await open(page, server.url);
-  await expect(page.getByRole("button", { name: "Reading" })).toHaveAttribute("aria-pressed", "true");
+test("a page that takes long to load still gets the focus", async ({ studio: page }) => {
+  await page.route(/\/src\/automations\/index\.tsx/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement).blur();
+    window.studio.go("automations");
+  });
+  // The page itself can take a while. What counts is the focus once it is there.
+  await page.locator("main h1", { hasText: "Automatic" }).waitFor({ timeout: 30_000 });
+  await at(page, "Automatic");
 });

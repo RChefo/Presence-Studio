@@ -12,7 +12,8 @@ import type { Plugin } from "vite";
  * PS_ENGINE engine program (default: target/debug)
  *
  * A page opened with `?engine=name` gets an engine of its own, with its own data and, if
- * PRESENCE_STUDIO_DISCORD is set, its own Discord address that ends in `-name`.
+ * PRESENCE_STUDIO_DISCORD is set, its own Discord address that ends in `-name`. With a name that
+ * starts with `source` it is one that was built without a Discord application ID.
  */
 export function engineBridge(): Plugin {
   const root = resolve(import.meta.dirname, "../..");
@@ -44,7 +45,7 @@ export function engineBridge(): Plugin {
       }
       if (!engines.has(name) && existsSync(program)) {
         const engine = spawn(program, ["--background"], {
-          env: { ...process.env, PRESENCE_STUDIO_DISCORD: discord ? discord + (name && `-${name}`) : "none", PRESENCE_STUDIO_DIR: dir },
+          env: { ...process.env, PRESENCE_STUDIO_DISCORD: discord ? discord + (name && `-${name}`) : "none", PRESENCE_STUDIO_DIR: dir, ...(name.startsWith("source") && { PRESENCE_STUDIO_APP_ID: "" }) },
           stdio: "ignore",
         });
         engine.once("exit", () => engines.delete(name));

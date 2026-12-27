@@ -17,15 +17,15 @@ export function Segmented<T extends string>({ label, value, onChange, options, c
       value={value}
       onValueChange={(v) => onChange(v as T)}
       data-surface=""
-      className={cn("grid auto-cols-fr grid-flow-col rounded-md bg-well p-0.5", className)}
+      className={cn("grid auto-cols-fr grid-flow-col gap-0.5 rounded-md bg-well p-[3px]", className)}
     >
       {options.map((o) => (
         <Radio.Root
           key={o.value}
           value={o.value}
           className={cn(
-            "grid h-6 min-w-0 place-items-center truncate rounded-sm px-2 text-sm font-medium text-ink-2 hover:text-ink",
-            "data-checked:bg-key data-checked:font-semibold data-checked:text-ink data-checked:shadow-[inset_0_0_0_1px_var(--edge)] light:data-checked:bg-act light:data-checked:text-act-ink light:data-checked:shadow-none",
+            "grid min-h-[26px] min-w-0 place-items-center truncate rounded-sm px-2 text-sm font-medium text-ink-2 hover:bg-key hover:text-ink",
+            "data-checked:bg-ink data-checked:font-semibold data-checked:text-room data-checked:shadow-[0_1px_3px_#190f241a]",
           )}
         >
           {o.label}

@@ -36,4 +36,4 @@ const HOLDS: ManualHold[] = [
 /** How long a pick can stay. Without automations, two of them would mean the same. */
 export const holds = (auto: boolean) => HOLDS.filter((h) => auto || h.type !== "untilResumed");
 export const holdText = (h: ManualHold, auto = true) =>
-  h.type === "minutes" ? t.studio.stayFor(duration(h.minutes)) : h.type === "untilResumed" ? t.studio.stayUntilResumed : auto ? t.studio.stayUntilChange : t.studio.stayUntilPick;
+  h.type === "minutes" ? t.studio.stayFor(duration(h.minutes)) : h.type === "untilResumed" ? t.workshop.manual : auto ? t.workshop.automatic : t.studio.stayUntilPick;

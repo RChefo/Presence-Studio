@@ -1,7 +1,7 @@
 import { AlertDialog as Alert } from "@base-ui/react/alert-dialog";
 import { Dialog as Plain } from "@base-ui/react/dialog";
 import { XIcon } from "@phosphor-icons/react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { Button, button } from "./button";
@@ -35,6 +35,18 @@ export function Dialog({ open, onClose, onClosed, title, description, children, 
   useEffect(() => setMounted(true), []);
   const [asking, setAsking] = useState(false);
   const popup = useRef<HTMLDivElement>(null);
+  // Anchor before Base UI moves focus inside. A missing trigger falls back to the centre.
+  const attach = useCallback((el: HTMLDivElement | null) => {
+    popup.current = el;
+    const trigger = document.activeElement;
+    if (!el || !(trigger instanceof HTMLElement) || trigger === document.body || el.contains(trigger)) return;
+    const at = trigger.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const x = (at.left + at.width / 2 - box.left) * 100 / box.width;
+    const y = (at.top + at.height / 2 - box.top) * 100 / box.height;
+    el.style.setProperty("--origin", `${x}% ${y}%`);
+  }, []);
   // Both have the same parts. An alert dialog cannot be dismissed by a click beside it.
   const Base = (alert ? Alert : Plain) as typeof Plain;
 
@@ -50,21 +62,21 @@ export function Dialog({ open, onClose, onClosed, title, description, children, 
       onOpenChangeComplete={(now) => !now && mounted && !open && onClosed?.()}
     >
       <Base.Portal>
-        <Base.Backdrop className="fixed inset-0 z-40 bg-(--shade) transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+        <Base.Backdrop className="fixed inset-0 z-40 bg-(--shade) transition-opacity duration-150 data-ending-style:duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Base.Viewport className="zoomed fixed inset-0 z-40 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden p-6 tight:p-2">
           <Base.Popup
-            ref={popup}
+            ref={attach}
             data-surface=""
             initialFocus={() => first(popup.current)}
             className={cn(
-              "flex max-h-full w-full max-w-md flex-col rounded-lg bg-panel shadow-pop outline-none",
-              "transition-[opacity,scale] duration-150 ease-out data-ending-style:scale-98 data-ending-style:opacity-0 data-starting-style:scale-98 data-starting-style:opacity-0",
+              "flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-lg bg-glass shadow-pop outline-none",
+              "cut-dialog",
               className,
             )}
           >
             <header className="flex items-start gap-4 px-5 pt-4 pb-3 tight:px-4 low:pt-3 low:pb-2">
               <div className="me-auto min-w-0">
-                <Base.Title dir="auto" className="wide text-lg font-bold wrap-anywhere">
+                <Base.Title dir="auto" className="wide text-[21px] leading-tight font-bold wrap-anywhere">
                   {title}
                 </Base.Title>
                 {description && <Base.Description className="mt-0.5 text-sm text-ink-2">{description}</Base.Description>}
@@ -78,7 +90,7 @@ export function Dialog({ open, onClose, onClosed, title, description, children, 
             <div data-content="" className="min-h-0 flex-1 overflow-y-auto px-5 pt-1 pb-5 empty:hidden tight:px-4 low:pb-3">
               {children}
             </div>
-            {footer && <footer className="flex flex-wrap justify-end gap-2 bg-room px-5 py-3 tight:px-4 low:py-2">{footer}</footer>}
+            {footer && <footer className="flex flex-wrap justify-end gap-2 bg-panel px-5 py-3 tight:px-4 low:py-2">{footer}</footer>}
           </Base.Popup>
         </Base.Viewport>
         {dirty !== undefined && (

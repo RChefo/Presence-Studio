@@ -84,15 +84,27 @@ pub fn data_dir() -> PathBuf {
 /// installation, for example on a USB drive.
 pub const PORTABLE_MARKER: &str = "portable.txt";
 
-/// The data folder of a portable copy, or `None` for an installed one.
-pub fn portable_dir() -> Option<PathBuf> {
+/// The same for a build to try out beside an installed release. It also leaves alone what the
+/// system and the browsers know about that release.
+pub const PREVIEW_MARKER: &str = "preview.txt";
+
+fn marked(marker: &str) -> Option<PathBuf> {
     let folder = std::env::current_exe().ok()?.parent()?.to_owned();
-    (cfg!(windows) && folder.join(PORTABLE_MARKER).is_file()).then(|| folder.join("data"))
+    (cfg!(windows) && folder.join(marker).is_file()).then_some(folder)
 }
 
-/// Whether this copy was given a data folder through the environment, as tests are.
+/// The data folder of a portable copy or a preview, or `None` for an installed one.
+pub fn portable_dir() -> Option<PathBuf> {
+    marked(PORTABLE_MARKER)
+        .or_else(|| marked(PREVIEW_MARKER))
+        .map(|folder| folder.join("data"))
+}
+
+/// Whether this copy must not touch what the system knows about the installed one: a preview, or a
+/// copy that was given a data folder through the environment, as tests are.
 pub fn is_separate() -> bool {
     std::env::var_os("PRESENCE_STUDIO_DIR").is_some_and(|d| !d.is_empty())
+        || marked(PREVIEW_MARKER).is_some()
 }
 
 /// FNV-1a. Only used to give each data directory its own name.

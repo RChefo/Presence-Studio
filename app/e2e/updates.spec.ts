@@ -136,5 +136,7 @@ test("checking by hand says what came out", async ({ studio: page }) => {
 test("a copy that cannot update itself says so", async ({ studio: page }) => {
   await page.evaluate(() => window.studio.go("updates"));
   await expect(page.getByText("This copy of Presence Studio can’t update itself.")).toBeVisible();
-  await expect(button(page, "Check for updates")).toBeDisabled();
+  // Nothing that would do nothing, but a way to a newer copy.
+  await expect(button(page, "Check for updates")).toHaveCount(0);
+  await expect(button(page, "Open releases")).toBeEnabled();
 });

@@ -15,3 +15,11 @@ it("leaves only text of links, pictures and HTML", () => {
 });
 
 it("copes with nothing", () => expect(parseNotes("")).toEqual([]));
+
+it("links only the line GitHub adds about the changes", () => {
+  const url = "https://github.com/RChefo/Presence-Studio/compare/v0.1.0...v0.2.0";
+  expect(parseNotes(`**Full Changelog**: ${url}`)).toEqual([{ type: "changelog", url }]);
+  for (const line of [`See ${url}`, "**Full Changelog**: https://github.com.example.com/x", "**Full Changelog**: http://github.com/x", `**Full<!-- --> Changelog**: ${url}`]) {
+    expect(parseNotes(line)[0]?.type).toBe("text");
+  }
+});

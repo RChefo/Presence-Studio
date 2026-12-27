@@ -274,7 +274,10 @@ impl Store {
             let entry = entry?;
             let name = entry.file_name();
             let name = name.to_string_lossy();
-            if ["library.", "settings.", "session."]
+            // The window keeps its copies of uploaded pictures here.
+            if name == "pictures" {
+                fs::remove_dir_all(entry.path())?;
+            } else if ["library.", "settings.", "session.", "pictures."]
                 .iter()
                 .any(|n| name.starts_with(n))
             {
@@ -433,6 +436,10 @@ mod tests {
         s.save_library(&library("one")).unwrap();
         s.save_library(&library("two")).unwrap();
         s.save_settings(&Settings::default()).unwrap();
+        fs::create_dir(d.join("pictures")).unwrap();
+        for name in ["pictures/a", "pictures.json", "pictures.damaged.json"] {
+            fs::write(d.join(name), "").unwrap();
+        }
         s.erase().unwrap();
         let left: Vec<_> = fs::read_dir(&d)
             .unwrap()

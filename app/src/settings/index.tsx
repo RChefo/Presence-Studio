@@ -2,21 +2,23 @@ import type { Settings as Values } from "@bindings/Settings";
 import type { Var } from "@bindings/Var";
 import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
-import { ArrowSquareOutIcon, CheckCircleIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ArrowSquareOutIcon, ArrowsClockwiseIcon, CaretDownIcon, DatabaseIcon, DiscordLogoIcon, GearIcon, InfoIcon, PlugsConnectedIcon, ShieldCheckIcon, CheckIcon, XIcon } from "@phosphor-icons/react";
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Mark } from "@/art";
+import { useSlide } from "@/lib/motion";
+import { Art, Mark } from "@/art";
 import { chooseImport, exportEverything, importLibrary } from "@/profiles/files";
 import { resetDrafts } from "@/engine/draft";
 import { applyAppearance, call, changeSettings, get, go, set, useModel } from "@/engine/store";
 import { locales, t } from "@/i18n";
 import { cn } from "@/lib/cn";
-import { focusSoon } from "@/lib/focus";
+import { focusSoon, keepFocus } from "@/lib/focus";
 import { discordApp, openDataFolder, openLink } from "@/lib/native";
 import { SITE } from "@/lib/site";
 import { SIZES } from "@/lib/size";
-import { allowAssets, rememberAppName, useAppName } from "@/studio/card";
-import { ConnectionAction } from "@/studio/connection";
+import { allowAssets, rememberAppName, useAppName } from "@/discord/app";
+import { ConnectionAction, useConnectionText } from "@/studio/connection";
 import { holdText, holds } from "@/studio/live";
+import { readPictures } from "@/lib/pictures";
 import { Button } from "@/ui/button";
 import { Dialog } from "@/ui/dialog";
 import { IconButton } from "@/ui/icon-button";
@@ -30,6 +32,7 @@ import { attempt, say } from "@/ui/toast";
 import { useVariables, variableHint } from "@/ui/variable-input";
 import { report } from "./report";
 import { Updates } from "./updates";
+import { PictureSettings } from "./pictures";
 
 export const REPOSITORY = "https://github.com/RChefo/Presence-Studio";
 const SECTIONS = ["general", "discord", "privacy", "integrations", "updates", "data", "about"] as const;
@@ -47,36 +50,40 @@ const PARTS: Record<Section, () => ReactNode> = {
 
 export const change = (values: Partial<Values>) => void attempt(() => changeSettings(values), t.settings.notSaved);
 
+const sectionIcons = {
+  general: GearIcon, discord: DiscordLogoIcon, privacy: ShieldCheckIcon, integrations: PlugsConnectedIcon,
+  updates: ArrowsClockwiseIcon, data: DatabaseIcon, about: InfoIcon,
+};
+
 export function Settings() {
   const wanted = useModel((m) => m.section);
   const section = (SECTIONS as readonly string[]).includes(wanted) ? (wanted as Section) : "general";
   const update = useModel((m) => !!m.state.update);
   const box = useRef<HTMLDivElement>(null);
+  const sliding = useSlide(SECTIONS.indexOf(section), "y");
   useLayoutEffect(() => void box.current?.scrollTo(0, 0), [section]);
   return (
     <div ref={box} className="relative h-full overflow-y-auto">
-      <div className="stage grid min-h-full grid-cols-[180px_minmax(0,1fr)] tight:grid-cols-1 tight:content-start">
-        <nav aria-label={t.settings.title} className="sticky top-0 self-start px-3 pt-5 tight:hidden low:pt-3">
-          {SECTIONS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-current={s === section ? "page" : undefined}
-              onClick={() => go("settings", s)}
-              className="flex h-8 w-full items-center rounded-md px-3 text-start font-medium text-ink-2 hover:bg-key hover:text-ink aria-[current]:bg-key aria-[current]:font-semibold aria-[current]:text-ink"
-            >
-              {t.settings.sections[s]}
-              {s === "updates" && update && <span aria-hidden data-mark="" className="ms-auto size-1.5 bg-ink" />}
-            </button>
-          ))}
+      <div className="prefs">
+        <nav aria-label={t.settings.title}>
+          <Button variant="quiet" className="mb-3 tight:mb-0" onClick={() => go("studio")}>
+            <ArrowLeftIcon className="rtl:-scale-x-100" />{t.nav.studio}
+          </Button>
+          {SECTIONS.map((s) => {
+            const Icon = sectionIcons[s];
+            return (
+              <button className="prefs-link" key={s} type="button" aria-current={s === section ? "page" : undefined} onClick={() => go("settings", s)}>
+                <Icon aria-hidden size={19} weight={s === section ? "fill" : "regular"} />
+                {t.settings.sections[s]}
+                {s === "updates" && update && <span aria-hidden data-mark="" className="ms-auto size-2 rounded-full bg-act" />}
+              </button>
+            );
+          })}
+          <Select className="hidden tight:inline-flex" label={t.settings.title} value={section} onChange={(s) => go("settings", s)}
+            options={SECTIONS.map((value) => ({ value, label: t.settings.sections[value] }))} />
         </nav>
-        <div className="hidden px-4 pt-3 tight:block">
-          <Select label={t.settings.title} value={section} onChange={(s) => go("settings", s)} options={SECTIONS.map((value) => ({ value, label: t.settings.sections[value] }))} />
-        </div>
-        <div key={section} className="max-w-2xl px-6 pt-5 pb-8 tight:px-4 tight:pt-3 low:pt-3">
-          <h1 tabIndex={-1} className="wide mb-3 w-fit rounded-sm text-lg font-bold outline-offset-1">
-            {t.settings.sections[section]}
-          </h1>
+        <div className="min-w-0 pb-8" key={section} ref={sliding}>
+          <h1 tabIndex={-1} className="mb-5">{t.settings.sections[section]}</h1>
           {PARTS[section]()}
         </div>
       </div>
@@ -88,6 +95,7 @@ const ACCENTS: Record<string, string> = { amber: "#ffa31a", green: "#58d68a", sk
 
 function General() {
   const s = useModel((m) => m.settings);
+  const [lessMotion, setLessMotion] = useState(() => localStorage.getItem("motion") === "reduce");
   const starts = useModel((m) => m.state.startsAtLogin);
   const g = t.settings.general;
   const name = s.appearance.accent;
@@ -128,7 +136,7 @@ function General() {
                 aria-label={g.accents[value as keyof typeof g.accents]}
                 title={g.accents[value as keyof typeof g.accents]}
                 data-swatch=""
-                className="grid size-7 place-items-center rounded-md text-[#1a1206]"
+                className="grid size-8 place-items-center rounded-full text-[#1a1206]"
                 style={{ background: color }}
               >
                 <Radio.Indicator>
@@ -153,21 +161,20 @@ function General() {
         )}
         <SwitchRow
           label={g.motion}
-          checked={localStorage.getItem("motion") === "reduce"}
+          checked={lessMotion}
           onChange={(on) => {
             localStorage.setItem("motion", on ? "reduce" : "");
             document.documentElement.dataset.motion = on ? "reduce" : "";
-            applyAppearance(s);
-            set({});
+            setLessMotion(on);
           }}
         />
       </Group>
-      <Group>
+      <Group title={t.onboarding.howTitle}>
         <SwitchRow label={g.startup} hint={g.startupHint} checked={starts} onChange={(on) => void attempt(() => call("setStartup", { on }), g.startupFailed)} />
         <SwitchRow label={g.background} hint={g.backgroundHint} checked={s.startup.background} onChange={(background) => change({ startup: { ...s.startup, background } })} />
         <SwitchRow label={g.restore} checked={s.startup.restoreLast} onChange={(restoreLast) => change({ startup: { ...s.startup, restoreLast } })} />
       </Group>
-      <Group>
+      <Group title={t.workshop.switching}>
         <SettingRow label={g.hold}>
           <Select
             label={g.hold}
@@ -184,30 +191,36 @@ function General() {
   );
 }
 
-/** The one setting nobody can do without. The first run uses it too. */
-export function AppIdField({ confirm }: {
+const validId = (value: string) => /^\d{17,20}$/.test(value);
+
+/** Keep an incomplete edit local, even if Discord is still using a previously saved ID. */
+export function useAppIdInput() {
+  const saved = useModel((m) => m.settings.appId);
+  const [typed, setTyped] = useState<string | null>(null);
+  const id = typed ?? saved;
+  const save = (value: string) => {
+    const next = value.replace(/\D/g, "");
+    setTyped(next);
+    if ((!next || validId(next)) && next !== saved) change({ appId: next });
+  };
+  return { id, saved, good: validId(id), save };
+}
+
+export function AppIdField({ input, confirm }: {
+  input: ReturnType<typeof useAppIdInput>;
   /** Say here when Discord accepts the ID. The settings show the connection above. */
   confirm?: boolean;
 }) {
-  const saved = useModel((m) => m.settings.appId);
+  const { id, saved, good, save } = input;
   const connection = useModel((m) => m.state.connection);
-  const [id, setId] = useState(saved);
   const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
-  const name = useAppName(id.trim());
-  const good = /^\d{17,20}$/.test(id.trim());
-  const save = (value: string) => {
-    setId(value);
-    setState("idle");
-    const next = value.trim();
-    const ok = /^\d{17,20}$/.test(next);
-    if ((ok || !next) && next !== saved) change({ appId: next });
-  };
+  const name = useAppName(id);
   const check = async () => {
     setState("busy");
     try {
-      const app = await discordApp(id.trim(), true);
-      allowAssets(id.trim());
-      rememberAppName(id.trim(), app.name);
+      const app = await discordApp(id, true);
+      allowAssets(id);
+      rememberAppName(id, app.name);
       setState("idle");
     } catch {
       setState("failed");
@@ -223,34 +236,32 @@ export function AppIdField({ confirm }: {
       <label htmlFor="app-id" className="font-medium">
         {t.settings.discord.appId}
       </label>
-      <div className="flex max-w-md gap-2 tight:flex-wrap">
+      <div className="discord-id flex max-w-md gap-2 tight:flex-wrap">
         <Input
           id="app-id"
+          dir="ltr"
           inputMode="numeric"
           className="nums"
-          placeholder="123456789012345678"
+          placeholder={t.settings.discord.idDigits}
           value={id}
-          aria-invalid={(!!id.trim() && !good) || undefined}
+          aria-invalid={(!!id && !good) || undefined}
           aria-describedby="app-id-hint"
-          onChange={(e) => save(e.target.value.replace(/[^\d]/g, ""))}
+          onChange={(e) => { setState("idle"); save(e.target.value); }}
         />
         <Button disabled={!good} busy={state === "busy"} onClick={check}>
           {t.settings.discord.check}
         </Button>
       </div>
       <div id="app-id-hint" ref={answer} role="status">
-        {id.trim() && !good ? (
+        {id && !good ? (
           <Problem>{t.issues.badAppId}</Problem>
         ) : state === "failed" ? (
           <Problem>{t.settings.discord.checkFailed}</Problem>
         ) : connection.type === "appIdRefused" && good ? (
           <Problem>{t.connection.help.appIdRefused}</Problem>
-        ) : confirm && good && id.trim() === saved && connection.type !== "noAppId" ? (
+        ) : confirm && good && id === saved && connection.type !== "noAppId" ? (
           <div className="text-sm">
-            <p className="flex items-center gap-1.5 font-medium">
-              {connection.type === "connected" && <CheckCircleIcon weight="fill" className="size-4" />}
-              {connection.type === "connected" ? t.connection.connectedAs(connection.user.global_name || connection.user.username) : t.connection[connection.type]}
-            </p>
+            {connection.type !== "connected" && <p className="font-medium">{t.connection[connection.type]}</p>}
             {name && <p>{t.settings.discord.checked(name)}</p>}
             {connection.type !== "connected" && <p className="text-ink-2">{t.connection.help[connection.type]}</p>}
           </div>
@@ -268,7 +279,7 @@ export function AppIdField({ confirm }: {
 export function AppIdSteps({ next }: { next?: boolean }) {
   return (
     <div className="grid justify-items-start gap-2">
-      <ol className="grid gap-1.5">
+      <ol className="grid gap-3">
         {t.settings.discord.steps.map((step, i) => (
           <li key={step} className="grid grid-cols-[22px_minmax(0,1fr)] items-baseline">
             <span className="nums font-bold text-ink-3">{i + 1}</span>
@@ -286,43 +297,105 @@ export function AppIdSteps({ next }: { next?: boolean }) {
 
 function Discord() {
   const state = useModel((m) => m.state);
+  const input = useAppIdInput();
+  const about = useConnectionText();
   const d = t.settings.discord;
-  return (
-    <>
-      <Group title={d.status}>
-        <SettingRow label={t.connection[state.connection.type]} hint={state.connection.type === "appIdRefused" ? undefined : t.connection.help[state.connection.type]}>
-          {state.connection.type !== "noAppId" && state.connection.type !== "appIdRefused" && <ConnectionAction />}
-        </SettingRow>
-      </Group>
-      <section className="mb-7 grid gap-4">
-        <AppIdField />
-        {state.builtInApp && <Hint>{d.builtIn}</Hint>}
-        <h2 className="wide text-md font-bold">{d.how}</h2>
+  const connected = about.type === "connected";
+  const custom = state.builtInApp && !!input.saved;
+  const own = (
+    <div className="discord-fields">
+      <AppIdField input={input} />
+      <details open={!state.builtInApp && !input.saved}>
+        <summary>{d.how}<CaretDownIcon aria-hidden /></summary>
         <AppIdSteps />
+      </details>
+    </div>
+  );
+  return (
+    <div className="discord-settings">
+      <section className="discord-connection">
+        <h2 className="wide text-md font-bold">{d.status}</h2>
+        <div className="discord-status">
+          <div className="discord-identity">
+            <span className="discord-mark" data-connected={connected || undefined} aria-hidden>
+              {connected ? <CheckIcon weight="bold" /> : <DiscordLogoIcon weight="fill" />}
+            </span>
+            <div role="status" className="min-w-0">
+              <p className="font-semibold">{about.title}</p>
+              {connected && state.builtInApp && !custom && <Hint>{t.workshop.includedApp}</Hint>}
+              {!connected && about.type !== "appIdRefused" && <Hint>{about.help}</Hint>}
+            </div>
+          </div>
+          {about.type !== "noAppId" && about.type !== "appIdRefused" && <ConnectionAction />}
+        </div>
+        {custom && (
+          <div className="discord-return">
+            <p className="font-medium">{t.workshop.customApp}</p>
+            <Button onClick={() => {
+              input.save("");
+              keepFocus("#own-app");
+            }}>{d.useBuiltIn}</Button>
+          </div>
+        )}
       </section>
-      <section className="mb-7">
-        <h2 className="wide mb-1.5 text-md font-bold">{d.nothingShows}</h2>
-        <ul className="grid list-disc gap-1 ps-5">
+      {!state.builtInApp && own}
+      <details>
+        <summary>{d.nothingShows}<CaretDownIcon aria-hidden /></summary>
+        <ul className="grid list-disc gap-2 ps-5">
           {d.nothingShowsSteps.map((x) => (
-            <li key={x}>{x}</li>
+            <li key={x}><bdi>{x}</bdi></li>
           ))}
         </ul>
-      </section>
-    </>
+      </details>
+      {state.builtInApp && (
+        <details open={!!input.saved || undefined}>
+          <summary id="own-app">{d.own}<CaretDownIcon aria-hidden /></summary>
+          <div className="grid gap-4">
+            <Hint>{t.workshop.customAppHint}</Hint>
+            {own}
+          </div>
+        </details>
+      )}
+    </div>
   );
 }
 
 function Privacy() {
   const s = useModel((m) => m.settings);
+  const can = useModel((m) => m.state.capabilities);
   const isPrivate = useModel((m) => m.state.private);
   const variables = useVariables();
   const p = t.settings.privacy;
+  const i = t.settings.integrations;
   const [draft, setDraft] = useState<Partial<Record<Var, string>>>(s.fallbacks);
   return (
     <>
-      <Group>
+      <Group className="privacy-mode">
         <SwitchRow label={p.private} hint={p.privateHint} checked={isPrivate} onChange={(on) => void attempt(() => call("setPrivate", { on, minutes: null }))} />
       </Group>
+      <Group title={t.workshop.reads}>
+        <SwitchRow label={t.apps.detection} hint={t.workshop.readApps}
+          disabled={!can.foreground && !can.launches && !s.detection.enabled}
+          checked={s.detection.enabled} onChange={(enabled) => change({ detection: { ...s.detection, enabled } })} />
+        {(["editor", "browser", "media"] as const).map((source) => (
+          <SwitchRow key={source} label={i[source]}
+            hint={source === "media" && !can.media ? i.mediaUnsupported : i[`${source}Hint`]}
+            checked={s.integrations[source]} disabled={source === "media" && !can.media && !s.integrations.media}
+            onChange={(on) => change({ integrations: { ...s.integrations, [source]: on } })} />
+        ))}
+        <SettingRow label={t.settings.sections.integrations} hint={t.workshop.sourceHint}>
+          <Button onClick={() => go("settings", "integrations")}>{t.workshop.sources}</Button>
+        </SettingRow>
+      </Group>
+      <section className="mb-6">
+        <h2 className="wide mb-1.5 text-lg font-bold tracking-tight">{p.local}</h2>
+        <ul className="grid max-w-[68ch] list-disc text-ink-2 gap-1 ps-5">
+          {p.localPoints.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      </section>
+      <PictureSettings />
       <Group title={p.sensitive}>
         <p className="pb-2 text-sm text-ink-2">{p.sensitiveHint}</p>
         {variables
@@ -331,20 +404,20 @@ function Privacy() {
             <SwitchRow
               key={v.name}
               label={t.vars.names[v.name]}
-              hint={`{${v.name}} · ${t.vars.example(v.example)}`}
+              hint={t.vars.example(v.example)}
               checked={s.allowed.includes(v.name)}
               onChange={(on) => change({ allowed: on ? [...s.allowed, v.name] : s.allowed.filter((x) => x !== v.name) })}
             />
           ))}
       </Group>
       <Group title={p.fallbacks}>
-        <p className="pb-2 text-sm text-ink-2">{p.fallbacksHint}</p>
+        <p className="pb-2 text-sm text-ink-2">{t.workshop.fallbacks}</p>
         <div className="grid grid-cols-2 gap-x-6 gap-y-2 pt-3 tight:grid-cols-1">
           {variables
             .filter((v) => v.source !== "builtin")
             .map((v) => (
-              <label key={v.name} className="grid grid-cols-[92px_minmax(0,1fr)] items-center gap-2 text-sm">
-                <span className="font-medium text-ink-2">{`{${v.name}}`}</span>
+              <label key={v.name} className="grid min-w-0 content-end gap-1 text-sm">
+                <span className="font-semibold text-ink-2">{t.vars.names[v.name]}</span>
                 <Input
                   dir="auto"
                   maxLength={64}
@@ -360,15 +433,17 @@ function Privacy() {
             ))}
         </div>
       </Group>
-      <section>
-        <h2 className="wide mb-1.5 text-md font-bold">{p.local}</h2>
-        <ul className="grid max-w-[68ch] list-disc gap-1 ps-5">
-          {p.localPoints.map((x) => (
-            <li key={x}>{x}</li>
-          ))}
-        </ul>
-      </section>
+
     </>
+  );
+}
+
+function SourceTitle({ art, label }: { art: "coding" | "music" | "streaming"; label: string }) {
+  return (
+    <span className="source-title">
+      <Art name={art} className="size-9 rounded-sm" />
+      {label}
+    </span>
   );
 }
 
@@ -399,13 +474,13 @@ function Integrations() {
   };
   return (
     <Group>
-      <SwitchRow label={i.editor} hint={i.editorHint} checked={integrations.editor} onChange={(editor) => put({ editor })}>
+      <SwitchRow label={<SourceTitle art="coding" label={i.editor} />} hint={i.editorHint} checked={integrations.editor} onChange={(editor) => put({ editor })}>
         <p className="mt-1 text-sm font-medium">{status("editor")}</p>
         {help("extensions/vscode/README.md")}
       </SwitchRow>
-      <SwitchRow label={i.media} hint={can.media ? i.mediaHint : i.mediaUnsupported} disabled={!can.media && !integrations.media} checked={integrations.media} onChange={(media) => put({ media })} />
+      <SwitchRow label={<SourceTitle art="music" label={i.media} />} hint={can.media ? i.mediaHint : i.mediaUnsupported} disabled={!can.media && !integrations.media} checked={integrations.media} onChange={(media) => put({ media })} />
       {integrations.media && <SwitchRow label={i.mediaBrowsers} hint={i.mediaBrowsersHint} checked={integrations.mediaFromBrowsers} onChange={(mediaFromBrowsers) => put({ mediaFromBrowsers })} />}
-      <SwitchRow label={i.browser} hint={i.browserHint} checked={integrations.browser} onChange={(browser) => put({ browser })}>
+      <SwitchRow label={<SourceTitle art="streaming" label={i.browser} />} hint={i.browserHint} checked={integrations.browser} onChange={(browser) => put({ browser })}>
         <p className="mt-1 text-sm font-medium">{status("browser")}</p>
         {help("extensions/browser/README.md")}
         {integrations.browser && (
@@ -547,6 +622,7 @@ function Data() {
                   localStorage.clear();
                   document.documentElement.dataset.motion = "";
                   resetDrafts();
+                  await readPictures();
                   setAsking(false);
                   applyAppearance(all.settings);
                   set({ ...all, page: "studio" });
@@ -574,8 +650,13 @@ function About() {
   );
   return (
     <div className="grid justify-items-start gap-3">
-      <div className="flex items-center gap-3">
-        <Mark className="size-10" />
+      <div className="about-strip" aria-hidden>
+        {(["coding", "designing", "music", "studying", "gaming"] as const).map((name) => (
+          <svg key={name} viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice"><Art name={name} /></svg>
+        ))}
+      </div>
+      <div className="mt-2 flex items-center gap-3">
+        <Mark className="size-[52px] shrink-0" />
         <div>
           <p className="wide text-xl font-bold tracking-[-0.015em]">{t.app}</p>
           <p className="nums text-sm text-ink-2">{t.settings.updates.current(version)}</p>

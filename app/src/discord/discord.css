@@ -1,0 +1,96 @@
+/*
+ * The measurements and colours of docs/research/discord-rendering.md. Nothing in here follows our design, so that nothing in our design can change it.
+ */
+@font-face { font-family: "Preview Sans"; src: url("../assets/fonts/hanken-latin.woff2") format("woff2"); font-weight: 400 600; font-display: block; }
+@font-face {
+  font-family: "Preview Sans"; src: url("../assets/fonts/hanken-latin-ext.woff2") format("woff2"); font-weight: 400 600;
+  unicode-range: U+100-130, U+132-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1CD-1D4, U+1E6-1E7, U+1EA-1EB, U+1FA-1FF, U+218-21B, U+232-233, U+237, U+259, U+2C7, U+2DD, U+1E20-1E21, U+1E44-1E45, U+1E80-1E85;
+}
+@font-face { font-family: "Preview Digits"; src: url("../assets/fonts/preview-digits.woff2") format("woff2"); font-display: block; }
+
+.dc {
+  --g: 151, 151, 159;
+  font: 400 12px/16px "Preview Sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--dc-text);
+  text-align: left;
+  position: relative;
+}
+.dc, .dc * { box-sizing: border-box; margin: 0; }
+.dc[data-theme-of="dark"] { --dc-pop: #242429; --dc-card: #2c2d32; --dc-strong: #fbfbfb; --dc-text: #efeff1; --dc-subtle: #abacb2; --dc-timer: #5eb479; --dc-base: #1a1a1e; --dc-member: #81828a; --dc-pressed: 0.2; }
+.dc[data-theme-of="ash"] { --dc-pop: #393a41; --dc-card: #3f4048; --dc-strong: #ffffff; --dc-text: #f3f3f4; --dc-subtle: #c5c6ca; --dc-timer: #7ecb94; --dc-base: #323339; --dc-member: #999aa1; --dc-pressed: 0.2; }
+.dc[data-theme-of="onyx"] { --dc-pop: #0a0a0c; --dc-card: #17181b; --dc-strong: #dcdcdf; --dc-text: #d4d5d8; --dc-subtle: #96979e; --dc-timer: #41a063; --dc-base: #000000; --dc-member: #7a7b83; --dc-hover: 0.2; --dc-track: 0.2; --dc-line: 0.161; }
+.dc[data-theme-of="light"] { --dc-pop: #ffffff; --dc-card: #ffffff; --dc-strong: #28282d; --dc-text: #2e2e34; --dc-subtle: #595a63; --dc-timer: #01713a; --dc-base: #fbfbfb; --dc-member: #666770; --dc-line: 0.2; }
+
+.dc-popout { width: 300px; border-radius: 8px; background: var(--dc-pop); overflow: hidden; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 12px 24px rgb(0 0 0 / 0.24); }
+[data-theme-of="light"] .dc-popout { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 12px 36px rgb(0 0 0 / 0.12); }
+.dc-body { padding: 16px; }
+.dc-person + .dc-body { padding-top: 0; }
+
+/* The person above the card. Banner height and the avatar's place are Discord's; the rest is close. */
+.dc-person { padding: 0 16px 12px; }
+.dc-banner { height: 105px; margin: 0 -16px; }
+.dc-avatar { display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 600; position: relative; }
+.dc-person .dc-avatar { width: 80px; height: 80px; margin-top: -44px; font-size: 34px; box-shadow: 0 0 0 6px var(--dc-pop); }
+.dc-status { position: absolute; border-radius: 50%; background: #45a366; }
+.dc-person .dc-status { width: 16px; height: 16px; right: 4px; bottom: 4px; box-shadow: 0 0 0 6px var(--dc-pop); }
+.dc-name { margin-top: 12px; font-size: 20px; line-height: 24px; font-weight: 600; color: var(--dc-strong); }
+.dc-user { font-size: 14px; line-height: 18px; }
+
+.dc-card { display: flex; flex-direction: column; gap: 8px; padding: 8px; border-radius: 8px; background: var(--dc-card); }
+[data-theme-of="light"] .dc-card { border: 1px solid rgba(var(--g), 0.2); }
+.dc-head { display: flex; justify-content: space-between; gap: 4px; font-weight: 500; color: var(--dc-strong); }
+.dc-head svg { width: 16px; height: 16px; margin-right: 4px; flex: none; color: var(--dc-subtle); }
+.dc-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-row { display: flex; gap: 8px; }
+.dc-art { --l: 60px; --s: 24px; --hole: 14px; position: relative; flex: none; width: var(--l); height: var(--l); }
+.dc-large { width: 100%; height: 100%; border-radius: 8px; overflow: hidden; }
+.dc-both .dc-large {
+  --at: calc(var(--l) + 4px - var(--s) / 2);
+  mask: radial-gradient(circle at var(--at) var(--at), transparent calc(var(--hole) - 0.5px), #000 calc(var(--hole) + 0.5px));
+}
+.dc-small { position: absolute; right: -4px; bottom: -4px; width: var(--s); height: var(--s); border-radius: 50%; overflow: hidden; }
+.dc-art img, .dc-art svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dc-unknown { display: grid; place-items: center; width: 100%; height: 100%; background: rgba(var(--g), 0.161); color: var(--dc-strong); }
+.dc-unknown svg { width: 60%; height: 60%; }
+.dc-details { align-self: center; display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.dc-title { font-size: 14px; line-height: 18px; font-weight: 600; }
+.dc-badges { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.dc-badge { display: flex; align-items: center; gap: 4px; max-width: 100%; color: var(--dc-subtle); }
+/* Tightened letters end past a box of their own width, which would shave the last one off. */
+.dc-badge .dc-cut { padding-inline-end: 0.04em; margin-inline-end: -0.04em; }
+.dc-badge svg { width: 12px; height: 12px; flex: none; }
+.dc-time { font-family: "Preview Digits", "Source Code Pro", Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.dc-badge:has(.dc-time) { color: var(--dc-timer); }
+.dc-bar { display: flex; align-items: center; gap: 8px; }
+.dc-bar > i { flex: 1; height: 2px; border-radius: 2px; background: rgba(var(--g), var(--dc-track, 0.161)); }
+.dc-bar b { display: block; height: 2px; min-width: 4px; border-radius: 2px; background: var(--dc-strong); }
+.dc-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.dc-button {
+  flex: 1 1 100%; min-width: 0; height: 32px; padding: 0 11px; border-radius: 8px;
+  border: 1px solid rgba(var(--g), var(--dc-line, 0.0392)); background: rgba(var(--g), 0.122); color: var(--dc-strong);
+  font-size: 14px; line-height: 30px; font-weight: 500; text-align: center; transition: background-color 150ms ease-out;
+}
+.dc-button:hover { background: rgba(var(--g), var(--dc-hover, 0.161)); }
+.dc-button:active { background: rgba(var(--g), var(--dc-pressed, 0.239)); }
+
+/* The full profile: bigger pictures, text wraps, buttons sit beside the picture. */
+.dc-profile .dc-card { padding: 12px; border-radius: 12px; }
+.dc-profile { padding: 16px; border-radius: 8px; background: var(--dc-pop); }
+.dc-profile .dc-row { gap: 12px; }
+.dc-profile .dc-art { --l: 100px; --s: 32px; --hole: 20px; }
+.dc-profile .dc-cut { white-space: normal; overflow-wrap: anywhere; }
+.dc-profile .dc-button { flex: 1 1 auto; min-width: calc(50% - 8px); height: auto; min-height: 32px; }
+.dc-current { margin-bottom: 8px; font-weight: 500; color: var(--dc-subtle); }
+
+/* One row of the member list. */
+.dc-list { width: 264px; padding: 8px; background: var(--dc-base); border-radius: 8px; }
+.dc-member { display: flex; align-items: center; gap: 12px; height: 42px; padding: 0 8px; border-radius: 8px; color: var(--dc-member); }
+.dc-member .dc-avatar { width: 32px; height: 32px; flex: none; font-size: 14px; }
+.dc-member .dc-status { width: 10px; height: 10px; right: 0; bottom: 0; box-shadow: 0 0 0 3px var(--dc-base); }
+.dc-member > span:last-child { min-width: 0; }
+.dc-member .dc-user { font-size: 16px; line-height: 20px; font-weight: 500; }
+.dc-doing { display: flex; align-items: center; gap: 4px; margin-top: -2px; font-weight: 500; }
+.dc-doing svg { width: 12px; height: 12px; flex: none; color: #45a366; }
+@media (prefers-reduced-motion: reduce) { .dc-button { transition: none; } }
+@media (forced-colors: active) { .dc { forced-color-adjust: none; } }

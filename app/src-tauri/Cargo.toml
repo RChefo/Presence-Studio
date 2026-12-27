@@ -14,8 +14,13 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 base64 = "0.22"
 file_icon_provider = "1"
+gif = "0.14"
+# To see how much of an upload is done. In the tree through reqwest, as is ring.
+http-body = "1"
+bytes = "1"
 png = "0.18"
 presence-link.workspace = true
+ring = "0.17"
 reqwest = { version = "0.13", default-features = false }
 # The same version and provider as the updater, which leaves the choice to this program.
 rustls = { version = "0.23", default-features = false, features = ["ring"] }

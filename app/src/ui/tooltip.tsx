@@ -9,7 +9,7 @@ export function Tooltip({ text, children, side = "top" }: { text: ReactNode; chi
       <Base.Trigger render={children} />
       <Base.Portal>
         <Base.Positioner side={side} sideOffset={6} collisionPadding={8} className="z-50">
-          <Base.Popup className="pop zoomed max-w-64 wrap-anywhere rounded-md bg-ink px-2 py-1 text-sm font-medium text-glass">
+          <Base.Popup className="pop zoomed max-w-64 wrap-anywhere rounded-md bg-ink px-3 py-1.5 shadow-pop text-sm font-medium text-glass">
             {text}
           </Base.Popup>
         </Base.Positioner>

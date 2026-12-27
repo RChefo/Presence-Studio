@@ -12,6 +12,11 @@ export default defineConfig({
   server: { port: 5199, strictPort: true, fs: { allow: [here("..")] } },
   // Parallel tests run one server each. A cache of its own keeps them apart.
   cacheDir: process.env.PS_VITE_CACHE,
-  build: { target: "es2023", chunkSizeWarningLimit: 700 },
+  build: {
+    target: "es2023",
+    chunkSizeWarningLimit: 700,
+    // The window's rules refuse fonts written into the style sheet, which small files would become.
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
+  },
   test: { environment: "jsdom", setupFiles: ["src/test/setup.ts"], include: ["src/**/*.test.{ts,tsx}"] },
 });

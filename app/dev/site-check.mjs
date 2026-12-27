@@ -33,7 +33,15 @@ for (const colorScheme of ["light", "dark"]) {
       await page.setViewportSize({ width, height: 900 });
       const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (wide > 0) fail(f, width, "is too wide by", wide);
-      if (["index.html", "guide.html"].includes(f) && [375, 1440].includes(width)) await page.screenshot({ path: join(shots, `${f.slice(0, -5)}-${colorScheme}-${width}.png`), fullPage: f === "index.html" });
+      if (f === "index.html" && width === 320) {
+        const broken = await page.evaluate(async () => {
+          for (const x of document.images) x.loading = "eager";
+          await Promise.all([...document.images].map((x) => x.decode().catch(() => {})));
+          return [...document.images].filter((x) => !x.naturalWidth).map((x) => x.src);
+        });
+        for (const x of broken) fail("a picture does not load", x);
+      }
+      if (["index.html", "guide.html"].includes(f) && [375, 768, 1440].includes(width)) await page.screenshot({ path: join(shots, `${f.slice(0, -5)}-${colorScheme}-${width}.png`), fullPage: f === "index.html" });
     }
     await page.evaluate(axe);
     const found = await page.evaluate(() => window.axe.run().then((r) => r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).slice(0, 3)}`)));
@@ -43,9 +51,9 @@ for (const colorScheme of ["light", "dark"]) {
 }
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 await page.goto(pathToFileURL(join(site, "index.html")).href);
-await page.getByLabel("Details").fill("Writing the tests");
-await page.getByRole("button", { name: "Go live" }).click();
-if ((await page.locator("#live-details").textContent()) !== "Writing the tests" || (await page.locator("#go").textContent()) !== "This is live") fail("the demo does not go live");
+await page.getByLabel("First line").fill("Writing the tests");
+await page.getByRole("button", { name: "Apply" }).click();
+if ((await page.locator("#live-details").textContent()) !== "Writing the tests" || (await page.locator("#go").textContent()).trim() !== "Applied") fail("the demo does not go live");
 await page.screenshot({ path: join(shots, "demo.png") });
 await browser.close();
 console.log(bad ? `${bad} problems` : `${pages.length} pages without a problem`);

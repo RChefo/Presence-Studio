@@ -12,7 +12,7 @@ use crate::{
 use presence_core::{
     AppPrivacy, AppRef, Arbiter, Context, Library, Now, Profile, Reason, Rendered, Settings,
     Values, Var,
-    activity::{Activity, Playback, RenderInput},
+    activity::{Activity, Playback, RenderInput, is_app_id},
     api::{
         Capabilities, Connection, Everything, FinishedUpdate, Focused, KnownAppInfo, Notice,
         Preview, Request, RuleTest, SeenApp, State, VarInfo,
@@ -24,7 +24,7 @@ use presence_core::{
     vars::Source,
 };
 use presence_discord::{Client, Event};
-use presence_link::{Hello, Role};
+use presence_link::{Hello, Role, product::NAME};
 use presence_platform::{AppWindow, Handle, MediaInfo, OsEvent, last_input_ms, now};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -59,12 +59,18 @@ const UPDATE_RETRY_MS: i64 = 10 * 60_000;
 /// Connections count from 1, which leaves this number for the system's media controls.
 const SYSTEM_MEDIA: u64 = 0;
 
-/// Set by official builds. Discord's terms do not allow an application ID in the source of an
-/// open-source project, so builds from source ask the user for one.
-const BUILT_IN_APP: &str = match option_env!("PRESENCE_STUDIO_APP_ID") {
-    Some(id) => id,
-    None => "",
-};
+/// The Discord application that everyone uses who has not chosen one of their own. Discord's terms
+/// keep application IDs out of the source of open-source projects, so the build puts it in. A
+/// program that was built without one reads it when it starts, or else asks the user.
+const BUILT_IN_APP: Option<&str> = option_env!("PRESENCE_STUDIO_APP_ID");
+
+fn built_in_app() -> String {
+    let id = match BUILT_IN_APP {
+        Some(id) if !id.is_empty() => id.to_owned(),
+        _ => std::env::var("PRESENCE_STUDIO_APP_ID").unwrap_or_default(),
+    };
+    if is_app_id(&id) { id } else { String::new() }
+}
 
 pub enum Msg {
     Os(OsEvent),
@@ -227,6 +233,8 @@ impl Retry {
 
 pub struct Engine<O: Outside> {
     out: O,
+    /// Empty when this program has no Discord application of its own.
+    built_in_app: String,
     store: Store,
     library: Library,
     settings: Settings,
@@ -342,16 +350,18 @@ impl<O: Outside> Engine<O> {
             arbiter.go_on();
         }
         let now = out.now();
+        let built_in_app = built_in_app();
         let state = State {
             finished_update,
             version: env!("CARGO_PKG_VERSION").into(),
-            built_in_app: !BUILT_IN_APP.is_empty(),
+            built_in_app: !built_in_app.is_empty(),
             starts_at_login: out.startup_enabled(),
             capabilities: out.capabilities(),
             notices,
             ..Default::default()
         };
         Self {
+            built_in_app,
             context: Context {
                 last_input_ms: now.unix_ms,
                 ..Default::default()
@@ -789,8 +799,9 @@ impl<O: Outside> Engine<O> {
                     .next_change_ms(&input)
                     .into_iter()
                     .for_each(|w| wake = wake.min(w));
-                let (r, missing) = p.activity.render(&input);
+                let (mut r, missing) = p.activity.render(&input);
                 let app = self.app_id(&p.activity);
+                self.name(&app, &mut r);
                 (Some(r), missing, app)
             }
             None => (None, Vec::new(), self.app_id(&Activity::default())),
@@ -822,11 +833,24 @@ impl<O: Outside> Engine<O> {
     }
 
     fn app_id(&self, a: &Activity) -> String {
-        [a.app_id.trim(), self.settings.app_id.trim(), BUILT_IN_APP]
-            .into_iter()
-            .find(|id| !id.is_empty())
-            .unwrap_or_default()
-            .to_owned()
+        [
+            a.app_id.trim(),
+            self.settings.app_id.trim(),
+            &self.built_in_app,
+        ]
+        .into_iter()
+        .find(|id| !id.is_empty())
+        .unwrap_or_default()
+        .to_owned()
+    }
+
+    /// Without a name, Discord shows the one its application was registered with. That is right for
+    /// an application of the user's own. The shared one must not put words on anybody's profile
+    /// that Studio did not show them before.
+    fn name(&self, app: &str, r: &mut Rendered) {
+        if r.name.is_none() && !app.is_empty() && app == self.built_in_app {
+            r.name = Some(NAME.into());
+        }
     }
 
     fn seen(&self, app: &AppWindow) -> SeenApp {
@@ -1135,7 +1159,8 @@ impl<O: Outside> Engine<O> {
                     values: &values,
                     fallbacks: &self.settings.fallbacks,
                 };
-                let (rendered, missing) = activity.render(&input);
+                let (mut rendered, missing) = activity.render(&input);
+                self.name(&self.app_id(&activity), &mut rendered);
                 return ok(Preview {
                     rendered,
                     missing,

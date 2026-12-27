@@ -3,8 +3,11 @@
 // The engine and the bridge are built first and handed to Tauri as companions of the interface.
 // Updates are signed only when TAURI_SIGNING_PRIVATE_KEY and PRESENCE_STUDIO_UPDATE_KEY are set.
 // Copies look for them in the releases of the repository, or in PRESENCE_STUDIO_UPDATE_FEED.
+//
+// PRESENCE_STUDIO_APP_ID is the Discord application that everyone uses by default. It can also stand
+// in the file .discord-app, which git ignores: Discord's terms keep it out of public source code.
 import { execFileSync } from "node:child_process";
-import { copyFileSync, cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -26,6 +29,12 @@ const { version } = JSON.parse(readFileSync(join(app, "package.json"), "utf8"));
 for (const name of ["PRESENCE_STUDIO_UPDATE_KEY", "PRESENCE_STUDIO_UPDATE_FEED"]) if (!process.env[name]) delete process.env[name];
 const repository = /REPOSITORY: &str = "(.+)"/.exec(readFileSync(join(root, "crates/link/src/product.rs"), "utf8"))[1];
 if (process.env.PRESENCE_STUDIO_UPDATE_KEY) process.env.PRESENCE_STUDIO_UPDATE_FEED ??= `${repository}/releases/download/updates/{channel}.json`;
+
+const kept = join(root, ".discord-app");
+const id = process.env.PRESENCE_STUDIO_APP_ID?.trim() || (existsSync(kept) ? readFileSync(kept, "utf8").trim() : "");
+if (id && !/^\d{17,20}$/.test(id)) throw new Error("PRESENCE_STUDIO_APP_ID is not an application ID");
+if (id) process.env.PRESENCE_STUDIO_APP_ID = id;
+else console.warn("No PRESENCE_STUDIO_APP_ID: this build will ask every user for a Discord application of their own");
 
 const binaries = join(app, "src-tauri/binaries");
 rmSync(binaries, { recursive: true, force: true });
@@ -54,6 +63,8 @@ if (!cross)
     const says = execFileSync(built(target, name), ["--version"], { encoding: "utf8" }).trim();
     if (says !== version) throw new Error(`${name} is ${says} and not ${version}. Remove target/dist and build again`);
   }
+if (id && !parts.every((t) => readFileSync(join(binaries, `presence-engine-${t}${exe}`), "latin1").includes(id)))
+  throw new Error("The engine does not hold the Discord application");
 if (windows)
   for (const name of ["presence-studio", "presence-engine", "presence-bridge"])
     if (/vcruntime|msvcp/i.test(readFileSync(built(target, name), "latin1"))) throw new Error(`${name} would not start on a fresh Windows`);

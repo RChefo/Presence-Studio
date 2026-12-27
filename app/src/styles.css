@@ -1,14 +1,18 @@
 @import "tailwindcss";
+@import "./ui/workshop.css";
 
 @font-face {
-  font-family: "Archivo";
-  src: url("./assets/fonts/archivo.woff2") format("woff2");
-  font-weight: 400 800;
-  font-stretch: 88% 125%;
+  font-family: "Bricolage Grotesque";
+  src: url("./assets/fonts/bricolage.woff2") format("woff2");
+  font-weight: 200 800;
   font-display: block;
-  ascent-override: 96%;
-  descent-override: 25%;
-  line-gap-override: 0%;
+}
+/* Only loaded for texts with such letters. */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("./assets/fonts/bricolage-ext.woff2") format("woff2");
+  font-weight: 200 800;
+  unicode-range: U+20, U+A0, U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+168-17E, U+1A0-1A1, U+1AF-1B0, U+1CD-1CE, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308-309, U+323, U+1E80-1E85, U+1E9E, U+1EF2-1EF9, U+2020, U+20A1, U+20A4, U+20A6, U+20A8-20A9, U+20AB, U+20AD-20AE, U+20B1-20B2, U+20B4-20B5, U+20B8-20BA, U+20BC-20BF, U+2113;
 }
 @font-face {
   font-family: "Noto Sans Arabic";
@@ -27,43 +31,48 @@
 @custom-variant low (&:where([data-low], [data-low] *));
 @custom-variant flow (&:where([data-flow], [data-flow] *));
 
-/*
- * Control room. A draft screen and a live screen, and one strong colour that is only ever painted
- * on something other people can see right now. Everything else is neutral.
- */
+/* Cutout. The action colour is fixed. Only confirmed output uses the user's signal colour. */
 :root {
-  --live: #ffa31a;
-  --live-ink: #1d1000;
+  --live: #ffbb55;
+  --live-ink: #321b06;
   --zoom: 1;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease: cubic-bezier(.2,.8,.2,1);
 }
-:root[data-accent="green"] { --live: #58d68a; --live-ink: #04190c; }
-:root[data-accent="sky"] { --live: #5cc8f5; --live-ink: #021722; }
-:root[data-accent="coral"] { --live: #ff8a73; --live-ink: #240500; }
+:root[data-accent="green"] { --live: #68e3ad; --live-ink: #092718; }
+:root[data-accent="sky"] { --live: #73d4ff; --live-ink: #082138; }
+:root[data-accent="coral"] { --live: #ff907c; --live-ink: #360f08; }
 :root[data-accent="lime"] { --live: #c5e34f; --live-ink: #151a00; }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --room: #3a3b3d; --panel: #303133; --glass: #1d1e20; --well: #232426;
-  --key: #4b4c4f; --key-hi: #58595d; --key-lo: #2a2b2d;
-  --ink: #f4f4f1; --ink-2: #cbccce; --ink-3: #bbbdc0;
-  --edge: #909296; --rule: #4c4d50;
-  --act: #f4f4f1; --act-hi: #ffffff; --act-ink: #1d1e20;
-  --bad: #ffb4a4; --focus: #ffffff; --shade: rgb(0 0 0 / 0.45);
+  --room: #26213e; --panel: #201b34; --glass: #332c4a; --well: #19152a;
+  --key: #433958; --key-hi: #534764; --key-lo: #342c47;
+  --ink: #fff8ed; --ink-2: #e9dfef; --ink-3: #d8ccdf;
+  --edge: #afa0bf; --rule: #514760;
+  --act: #ffcf62; --act-hi: #ffdd8f; --act-ink: #2b2036;
+  --bad: #ffb6a8; --focus: #ffe39a; --shade: rgb(12 7 29 / .56);
 }
 [data-theme="light"] {
   color-scheme: light;
-  --room: #d3d4d1; --panel: #e0e1de; --glass: #f7f7f5; --well: #f7f7f5;
-  --key: #ecedea; --key-hi: #fafaf8; --key-lo: #a9aaa7;
-  --ink: #1b1c1d; --ink-2: #3b3d3f; --ink-3: #505255;
-  --edge: #6c6e70; --rule: #bdbebb;
-  --act: #1f2022; --act-hi: #000000; --act-ink: #f7f7f5;
-  --bad: #9c1f0b; --focus: #1b1c1d; --shade: rgb(40 40 38 / 0.28);
+  --room: #fff8ed; --panel: #f9efe3; --glass: #fffcf6; --well: #fffdf9;
+  --key: #f0e1d6; --key-hi: #e8d5c6; --key-lo: #e1cfbf;
+  --ink: #2a2032; --ink-2: #48364c; --ink-3: #624e60;
+  --track: #ede0d5;
+  --edge: #806c76; --rule: #ddccc1;
+  --act: #a42f1c; --act-hi: #922514; --act-ink: #fffcf6;
+  --bad: #912013; --focus: #8c2417; --shade: rgb(50 24 40 / .28);
 }
+
+[data-theme="light"] :is(.work-tabs, .cut-views, [role="radiogroup"][data-surface]) {
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px #d7c5b8;
+}
+[data-theme="light"] .cut-views [role="radiogroup"] { background: transparent; box-shadow: none; }
 
 @theme inline {
   --color-*: initial;
   --color-transparent: transparent;
+  --color-white: #fff;
   --color-live: var(--live);
   --color-live-ink: var(--live-ink);
   --color-room: var(--room);
@@ -84,28 +93,28 @@
   --color-bad: var(--bad);
   --color-focus: var(--focus);
 
-  --font-sans: "Archivo", "Noto Sans Arabic", system-ui, sans-serif;
+  --font-sans: "Bricolage Grotesque", "Noto Sans Arabic", system-ui, sans-serif;
   --text-*: initial;
-  --text-xs: 11.5px;
+  --text-xs: 12px;
   --text-xs--line-height: 1.4;
-  --text-sm: 12.5px;
+  --text-sm: 13px;
   --text-sm--line-height: 1.4;
-  --text-md: 13.5px;
+  --text-md: 14px;
   --text-md--line-height: 1.4;
   --text-body: 15px;
   --text-body--line-height: 1.42;
-  --text-lg: 16px;
+  --text-lg: 18px;
   --text-lg--line-height: 1.3;
-  --text-xl: 25px;
+  --text-xl: 28px;
   --text-xl--line-height: 1.15;
 
   --radius-*: initial;
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
 
   --shadow-*: initial;
-  --shadow-pop: 0 12px 28px -8px var(--shade), 0 0 0 1px var(--rule);
+  --shadow-pop: 0 16px 42px -10px var(--shade), 0 3px 8px #13072214, 0 0 0 1px var(--rule);
   --ease-out: var(--ease);
   --default-transition-duration: 100ms;
 }
@@ -116,22 +125,33 @@
   body {
     background: var(--room);
     color: var(--ink);
-    font: 400 13.5px/1.4 var(--font-sans);
+    font: 400 14px/1.4 var(--font-sans);
     -webkit-font-smoothing: antialiased;
     overflow: hidden;
     user-select: none;
   }
   input, textarea, [data-selectable] { user-select: text; }
-  button, a, label, select { cursor: default; }
+  button, a, label[for], select, [role="option"], [role^="menuitem"] { cursor: pointer; }
+  :disabled, [aria-disabled="true"] { cursor: default; }
+  :lang(ar) { letter-spacing: normal; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
   ::selection { background: var(--ink); color: var(--glass); }
+  /* The browser draws its own blue cross here. */
+  ::-webkit-search-cancel-button {
+    appearance: none;
+    inline-size: 14px;
+    block-size: 14px;
+    background: var(--ink-2);
+    cursor: pointer;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='m3 3 8 8m0-8-8 8' stroke='%23000' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
   ::-webkit-scrollbar { width: 12px; height: 12px; }
-  ::-webkit-scrollbar-thumb { background: var(--key-hi); border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb { background: var(--edge); border-radius: 12px; border: 3px solid transparent; background-clip: padding-box; }
   ::-webkit-scrollbar-thumb:hover { background-color: var(--edge); }
   [data-theme] { color: var(--ink); }
 }
 
-@utility wide { font-stretch: 112%; }
+@utility wide { letter-spacing: -0.018em; }
 @utility nums { font-variant-numeric: tabular-nums; }
 @utility drag { -webkit-app-region: drag; }
 
@@ -152,21 +172,83 @@
 /* Nothing gets wider than this on a very large window. */
 @utility stage { margin-inline: auto; width: 100%; max-width: 1600px; }
 
-/* Overlays grow from their trigger and leave without travelling. */
+/* Floating UI provides the trigger point, including after collision handling. */
 @utility pop {
-  transform-origin: var(--transform-origin);
-  transition: opacity 120ms, scale 120ms var(--ease);
-  &[data-starting-style], &[data-ending-style] { opacity: 0; scale: 0.97; }
+  transform-origin: var(--transform-origin, center);
+  transition: opacity 120ms, transform 165ms var(--ease);
+  &[data-starting-style] { opacity: 0; transform: scale(.93); }
+  &[data-ending-style] { opacity: 0; transform: scale(.97); transition-duration: 100ms; }
 }
+
+.cut-dialog {
+  transform-origin: var(--origin, center);
+  transition: transform 200ms var(--ease), opacity 150ms;
+}
+.cut-dialog[data-starting-style] { opacity: 0; transform: scale(.92); }
+.cut-dialog[data-ending-style] { opacity: 0; transform: scale(.97); transition-duration: 110ms; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; }
-  .animate-spin { animation-duration: 3s !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
-:root[data-motion="reduce"] :is(*, ::before, ::after) { transition-duration: 0s !important; animation-duration: 0s !important; }
+:root:is([data-motion="reduce"],[data-hidden]) *,
+:root:is([data-motion="reduce"],[data-hidden]) *::before,
+:root:is([data-motion="reduce"],[data-hidden]) *::after {
+  transition: none !important;
+  animation: none !important;
+}
 
-/* Nothing moves while the window is hidden. */
-:root[data-hidden] :is(*, ::before, ::after) { animation-play-state: paused !important; }
+/* Only the resting value is replaced. Native text, caret, scrolling and selection return on focus. */
+/* The count and lead follow the UI direction, even if dir=auto flips the text. */
+.live-field { --field-left: 9px; --field-right: 9px; }
+.live-field[data-lead]:dir(ltr) { --field-left: 76px; }
+.live-field[data-lead]:dir(rtl) { --field-right: 76px; }
+.live-field[data-counted]:dir(ltr) { --field-right: 60px; }
+.live-field[data-counted]:dir(rtl) { --field-left: 60px; }
+.live-field input {
+  padding-left: calc(var(--field-left) - 1px);
+  padding-right: calc(var(--field-right) - 1px);
+}
+.live-field[data-readable] input:not(:focus) { color: transparent; -webkit-text-fill-color: transparent; }
+.live-field input:focus ~ [data-marks] { display: none; }
+.live-field [data-marks] { left: var(--field-left); right: var(--field-right); }
+.live-field [data-marks] > span { white-space: pre; }
+.live-paper {
+  display: inline-block;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 2px .55em;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--room);
+  font-size: clamp(12px,.85em,18px);
+  line-height: 1.24;
+  letter-spacing: normal;
+  font-weight: 680;
+}
+.live-paper::before {
+  content: "";
+  display: inline-block;
+  width: .57em;
+  height: .57em;
+  margin-inline-end: .38em;
+  border-radius: 50%;
+  border: .16em solid currentColor;
+  vertical-align: .045em;
+}
+.live-paper + .live-paper { margin-inline-start: 3px; }
+.live-explain {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.live-field:not(:focus-within) + .live-explain { visibility: hidden; }
 
 /*
  * Contrast themes replace every colour and drop shadows, so whatever was drawn with them needs a
@@ -180,7 +262,12 @@
   progress { forced-color-adjust: none; border: 1px solid CanvasText; background: Canvas; }
   progress::-webkit-progress-bar { background: Canvas; }
   progress::-webkit-progress-value { background: CanvasText; }
-  [data-marks] { display: none; }
+  .live-field[data-readable] input:not(:focus) {
+    forced-color-adjust: none;
+    background: Field;
+    border: 1px solid FieldText;
+  }
+  .live-paper { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   [data-swatch], [data-swatch] * { forced-color-adjust: none; }
 
   :is(button, [role="radio"], [role="tab"]):is([aria-current], [aria-pressed="true"], [data-checked]:not([data-swatch])),
@@ -202,3 +289,126 @@
 
 /* The field is typed or stepped with the arrow keys. The picker button would hide the text. */
 input[type="time"]::-webkit-calendar-picker-indicator { display: none; }
+
+/* The system caption always stays on the right. Text inside follows the app language. */
+.cut-bar {
+  container: bar / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 52px;
+  align-items: center;
+  column-gap: 12px;
+  background: var(--panel);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cut-bar svg { flex: none; }
+.cut-home, .cut-brand, .cut-nav, .cut-pages, .cut-nav button, .cut-signal, .cut-output, .cut-caps {
+  display: flex;
+  align-items: center;
+}
+.cut-home, .cut-bar > .cut-brand { margin-left: 12px; }
+.cut-brand, .cut-pages, .cut-nav button, .cut-signal {
+  border-radius: 9px;
+  position: relative;
+  min-height: 34px;
+  gap: 7px;
+  padding-inline: 9px;
+}
+.cut-brand { font-size: 16px; font-weight: 800; }
+.cut-brand:not(:lang(ar)) { letter-spacing: -.035em; }
+.cut-pages { color: var(--ink-2); }
+.cut-nav { margin-right: 8px; }
+.cut-nav button { color: var(--ink-2); }
+.cut-nav [aria-current], .cut-bar :is(.cut-pages,.cut-signal,.cut-nav button,.cut-brand):is(:hover,[data-popup-open]) {
+  background: var(--key);
+  color: var(--ink);
+}
+.cut-home [data-mark] { display: none; }
+.cut-caps { align-self: stretch; align-items: stretch; }
+.cut-bar > .cut-brand { margin-right: auto; }
+.cut-output { gap: 4px; justify-content: center; flex: 1 1 0%; min-width: 0; }
+.cut-signal { font-size: 14px; min-width: 0; max-width: min(36cqw, 460px); }
+.cut-signal > svg:first-of-type { color: var(--act); }
+.cut-signal[data-live]:not([data-warning]) > svg:first-of-type {
+  background: var(--live);
+  color: var(--live-ink);
+  width: 23px;
+  height: 23px;
+  padding: 3px;
+  border-radius: 50%;
+}
+.cut-stamp { display: block; width: 26px; height: 26px; flex: none; overflow: hidden; border-radius: 6px; }
+.cut-stamp + svg { margin-inline-start: -2px; }
+.cut-signal[data-warning] > svg:first-of-type { color: var(--bad); }
+.cut-signal [data-short] > span:last-child { display: none; }
+.cut-output .cut-interrupt { padding-inline: 10px; }
+.cut-output .cut-interrupt[aria-pressed=true]:hover { background: var(--ink-2); color: var(--room); }
+.cut-caps > button:last-child:hover { color: white; background: #be281d; }
+:root[data-short] .cut-bar { min-height: 42px; }
+@container bar (width < 1000px) {
+  .cut-brand span, .cut-nav { display: none; }
+  .cut-home [data-mark] { display: block; }
+  .cut-signal { max-width: 43cqw; }
+}
+@container bar (width < 760px) {
+  .cut-output .cut-interrupt { padding-inline: 8px; }
+  .cut-interrupt > span > span, .cut-stamp { display: none; }
+  .cut-home { margin-left: 4px; }
+  .cut-signal { max-width: none; font-size: 13px; }
+}
+:root[data-tight] .cut-bar { column-gap: 4px; }
+@container bar (width < 520px) {
+  /* Keep the native caption on the same line at 200% text size. */
+  .cut-home { min-height: 44px; }
+  .cut-home button { width: 32px; justify-content: center; padding-inline: 0; }
+  .cut-output { gap: 2px; padding-inline-end: 4px; }
+  .cut-signal { gap: 4px; padding-inline: 4px; }
+  .cut-signal [data-short] > span:first-child { display: none; }
+  .cut-signal [data-short] > span:last-child { display: flex; gap: .3em; }
+  .cut-signal [data-short] bdi { overflow: hidden; text-overflow: ellipsis; }
+  .cut-caps { min-height: 34px; }
+  .cut-caps > button { width: max(24px, calc(46px / var(--zoom))); }
+}
+@container bar (width < 420px) {
+  .cut-signal { flex: 1 1 0%; }
+  .cut-signal > svg:last-of-type { margin-inline-start: auto; }
+}
+/* Outside .zoomed so the flight path and the measured endpoints use viewport pixels. */
+.cut-flight {
+  position: fixed;
+  pointer-events: none;
+  z-index: 60;
+  border-radius: 50%;
+  background: var(--live);
+  border: 1px solid var(--live-ink);
+  display: grid;
+  place-items: center;
+}
+.cut-flight::after {
+  content: "";
+  width: 38%;
+  height: 38%;
+  border-radius: inherit;
+  background: var(--live-ink);
+}
+@media (forced-colors: active) {
+  .cut-flight { background: Highlight; }
+  .cut-flight::after { background: HighlightText; }
+}
+button[data-idle]:hover { background-color: transparent; color: var(--ink-3); }
+.cut-intro {
+  font-size: clamp(17px,2.1cqw,26px);
+  font-weight: 750;
+  text-align: center;
+  line-height: 1.15;
+  padding: 6px 12px;
+  flex: 1 1 0;
+  white-space: normal;
+  text-wrap: balance;
+  color: var(--act);
+}
+@container bar (width < 580px) {
+  .cut-intro { order: 1; flex-basis: 100%; }
+}

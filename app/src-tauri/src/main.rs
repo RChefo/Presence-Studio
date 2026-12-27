@@ -10,6 +10,8 @@
 mod discord;
 mod engine;
 mod files;
+mod gifs;
+mod pictures;
 mod updates;
 
 use engine::Opened;
@@ -96,6 +98,26 @@ fn open_data_folder() -> Result<(), String> {
     tauri_plugin_opener::open_path(data_dir(), None::<&str>).map_err(|e| e.to_string())
 }
 
+/// WebView2 doesn't notice that its window is minimised, so the page would go on drawing for nobody.
+/// Once it is told, the page is hidden like a tab in the background, and its clocks stop.
+#[cfg(windows)]
+fn rest_while_minimised(window: &tauri::WebviewWindow) {
+    let view = window.clone();
+    let resting = std::sync::atomic::AtomicBool::new(false);
+    window.on_window_event(move |event| {
+        if !matches!(event, tauri::WindowEvent::Resized(_)) {
+            return;
+        }
+        let rest = view.is_minimized().unwrap_or(false);
+        if resting.swap(rest, std::sync::atomic::Ordering::Relaxed) != rest {
+            let _ = view.with_webview(move |w| {
+                // SAFETY: the controller belongs to this window, and Tauri runs this on its thread.
+                let _ = unsafe { w.controller().SetIsVisible(!rest) };
+            });
+        }
+    });
+}
+
 fn window(app: &AppHandle) -> tauri::Result<()> {
     presence_link::finish_forgetting(&data_dir());
     let b = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
@@ -105,6 +127,8 @@ fn window(app: &AppHandle) -> tauri::Result<()> {
         .center()
         // The page shows the window after its first paint, so there is no white flash.
         .visible(false)
+        // Pictures are dropped on the page, which has to see them itself.
+        .disable_drag_drop_handler()
         .data_directory(presence_link::window_data(&data_dir()));
     #[cfg(windows)]
     let b = b.decorations(false).shadow(true);
@@ -113,6 +137,8 @@ fn window(app: &AppHandle) -> tauri::Result<()> {
         .title_bar_style(tauri::TitleBarStyle::Overlay)
         .hidden_title(true);
     let window = b.build()?;
+    #[cfg(windows)]
+    rest_while_minimised(&window);
     // A page that cannot start must not leave a program without a window behind.
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(5));
@@ -169,6 +195,15 @@ fn main() {
             open_data_folder,
             discord::discord_app,
             files::save_file,
+            pictures::pictures,
+            pictures::pictures_host,
+            pictures::picture_gif,
+            pictures::picture_keep,
+            pictures::picture_file,
+            pictures::pictures_tidy,
+            pictures::picture_again,
+            pictures::picture_cancel,
+            pictures::picture_remove,
             files::open_file,
             files::pick_program,
             files::program_icon,

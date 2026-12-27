@@ -68,9 +68,10 @@ export function ProfilePicture({ icon, color, className }: { icon: string; color
 
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" aria-hidden className={className}>
-      <path fill="currentColor" d="M1 1h10.3v3.4H9V3.3H3.3V9h1.1v2.3H1z" />
-      <path fill="var(--live)" d="M5.6 5.6H15V15H5.6z" />
+    <svg viewBox="0 0 256 256" aria-hidden className={className}>
+      <path fill="#ff6541" d="M56 8h112q48 0 48 48v49a83 83 0 0 0-111 111H56Q8 216 8 168V56Q8 8 56 8Z" />
+      <circle cx="186" cy="186" r="62" fill="#ffcf54" />
+      <circle cx="186" cy="186" r="24" fill="#352040" />
     </svg>
   );
 }

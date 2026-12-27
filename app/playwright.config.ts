@@ -28,7 +28,8 @@ export default defineConfig({
     command: "node node_modules/vite/bin/vite.js --port 5299 --bypass-lock",
     url: address,
     reuseExistingServer: false,
-    env: { PS_DATA: data, PRESENCE_STUDIO_DISCORD: discordBase, PS_VITE_CACHE: join(root, "target/e2e/vite") },
+    // Any number will do for the stand-in. A release has the one of Presence Studio in it.
+    env: { PRESENCE_STUDIO_APP_ID: "123456789012345678", PS_DATA: data, PRESENCE_STUDIO_DISCORD: discordBase, PS_VITE_CACHE: join(root, "target/e2e/vite") },
   },
   // PS_BROWSER=webkit runs them in the engine that macOS and Linux use for the window.
   use: { ...(webkit ? { browserName: "webkit" } : { channel: process.platform === "win32" ? "msedge" : undefined }), viewport: { width: 1080, height: 720 }, trace: "retain-on-failure" },

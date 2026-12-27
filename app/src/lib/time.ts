@@ -13,7 +13,11 @@ export function clock(seconds: number) {
 const timeFormat = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
 export const timeOfDay = (ms: number) => timeFormat.format(ms);
 
-/** Minutes since midnight as `HH:MM`, which is also what time fields use. */
+// Schedule minutes are wall-clock values. A fixed UTC day avoids timezone and DST shifts.
+const scheduleFormat = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+export const scheduleTime = (minutes: number) => scheduleFormat.format(minutes * 60_000);
+
+/** Native time inputs require `HH:MM` regardless of the displayed hour cycle. */
 export const minuteToText = (m: number) =>
   `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 export function textToMinute(text: string) {

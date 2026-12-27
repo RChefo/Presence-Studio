@@ -71,15 +71,15 @@ function List() {
       data-surface=""
       swipeDirection={["down", "right"]}
       className={cn(
-        "flex items-center gap-3 rounded-lg bg-ink py-2 ps-4 pe-2 text-glass shadow-pop",
-        "transition-[opacity,translate] duration-200 ease-out data-ending-style:opacity-0 data-starting-style:translate-y-3 data-starting-style:opacity-0",
+        "flex items-center gap-3 rounded-lg bg-ink py-2.5 ps-4 pe-2.5 text-glass shadow-pop",
+        "transition-[opacity,transform] duration-200 ease-out data-ending-style:duration-100 data-ending-style:opacity-0 data-starting-style:transform-[translateY(12px)] data-starting-style:opacity-0",
       )}
     >
       <Toast.Content className="me-auto min-w-0">
         <Toast.Title className="text-md font-semibold wrap-anywhere" />
-        <Toast.Description className="text-sm opacity-80" />
+        <Toast.Description className="mt-0.5 text-sm" />
       </Toast.Content>
-      <Toast.Action className="h-7 shrink-0 rounded-md px-2.5 text-sm font-bold underline underline-offset-2 hover:no-underline focus-visible:outline-glass" />
+      <Toast.Action className="h-8 shrink-0 rounded-md bg-glass/10 px-3 text-sm font-bold underline underline-offset-2 hover:no-underline focus-visible:outline-glass" />
       <Toast.Close aria-label={t.common.close} className={cn(button({ variant: "quiet", size: "icon" }), "text-glass hover:bg-glass/15 hover:text-glass focus-visible:outline-glass")}>
         <XIcon weight="bold" />
       </Toast.Close>

@@ -1,11 +1,14 @@
 import { DirectionProvider } from "@base-ui/react/direction-provider";
-import { Component, type ReactNode, Suspense, lazy, useEffect, useRef } from "react";
+import { Component, type ReactNode, type RefObject, Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { type Page, changeTextSize, get, start, useModel } from "@/engine/store";
 import { direction, t } from "@/i18n";
 import { useAnnouncement } from "@/lib/announce";
 import { heading, keepFocus } from "@/lib/focus";
+import { slide } from "@/lib/motion";
 import { ProfileDetails } from "@/profiles/details";
 import { Studio } from "@/studio";
+import { UploadDialog } from "@/studio/upload-dialog";
+import { tidyUnused } from "@/studio/uploads";
 import { Button } from "@/ui/button";
 import { Toaster, attempt, clearErrors } from "@/ui/toast";
 import { TooltipProvider } from "@/ui/tooltip";
@@ -34,9 +37,12 @@ export function App() {
   const status = useModel((m) => m.status);
   const page = useModel((m) => m.page);
   const onboarded = useModel((m) => m.settings?.onboarded);
+  const lastPage = useRef(page);
   const ready = status === "ready";
-  useFocusAfterPageChange(`${page} ${onboarded}`);
+  const place = `${page} ${onboarded}`;
+  const lastPlace = useRef(place);
   useTextSizeKeys();
+  useEffect(() => { if (ready) tidyUnused(); }, [ready]);
   return (
     <DirectionProvider direction={direction()}>
       <TooltipProvider delay={500}>
@@ -48,16 +54,35 @@ export function App() {
           </div>
           <main className="min-h-0 overflow-hidden">
             <Guard key={page}>
-              <Suspense>{!ready ? <NotReady status={status} /> : onboarded ? PAGES[page]() : <Onboarding />}</Suspense>
+              <Suspense>
+                {!ready ? <NotReady status={status} /> : onboarded ? (
+                  <PageBody page={page} last={lastPage} />
+                ) : <Onboarding />}
+                <Arrival place={place} last={lastPlace} />
+              </Suspense>
             </Guard>
           </main>
         </div>
         {ready && <ProfileDetails />}
+        {ready && <UploadDialog />}
         <Toaster />
         <Announcer />
       </TooltipProvider>
     </DirectionProvider>
   );
+}
+
+// Mount inside Suspense so lazy pages enter when their content is ready. The bar stays put.
+function PageBody({ page, last }: { page: Page; last: RefObject<Page> }) {
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const order = Object.keys(PAGES);
+    const from = last.current;
+    last.current = page;
+    if (from === "templates" && page === "studio" && body.current?.querySelector(".cut-scene")?.getAnimations?.().length) return;
+    slide(body.current, order.indexOf(page) - order.indexOf(from));
+  }, [page, last]);
+  return <div ref={body} className="h-full">{PAGES[page]()}</div>;
 }
 
 function Updating() {
@@ -72,16 +97,19 @@ function Updating() {
   );
 }
 
-/** The control that changed the page is often gone with the old one. Then go on in the new page. */
-function useFocusAfterPageChange(place: string) {
-  const before = useRef(place);
+/**
+ * The control that changed the page is often gone with the old one. Then go on in the new page.
+ * This is beside the page inside Suspense, so it runs when a page that had to load is there.
+ */
+function Arrival({ place, last }: { place: string; last: RefObject<string> }) {
   useEffect(() => {
-    if (before.current === place) return;
-    before.current = place;
+    if (last.current === place) return;
+    last.current = place;
     clearErrors();
-    // Whoever opens a profile wants to change it.
-    keepFocus(...(get().page === "studio" ? ["#edit-name"] : []), heading);
-  }, [place]);
+    // Let a new template introduce itself before exposing the editable live values.
+    keepFocus(...(get().page === "studio" ? ["main h1[data-template-entry]", "#edit-name"] : []), heading);
+  }, [place, last]);
+  return null;
 }
 
 function useTextSizeKeys() {

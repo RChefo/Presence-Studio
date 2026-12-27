@@ -1,6 +1,12 @@
 /** A piece of a line of release notes. Only text: links, pictures and HTML of the source never get through. */
 export type Piece = { type: "text" | "strong" | "code"; text: string };
-export type Block = { type: "heading" | "text"; pieces: Piece[] } | { type: "list"; items: Piece[][] };
+export type Block =
+  | { type: "heading" | "text"; pieces: Piece[] }
+  | { type: "list"; items: Piece[][] }
+  | { type: "changelog"; url: string };
+
+// Match the original line, before stripping any Markdown or tags. GitHub bolds the label.
+const changelog = /^(?:Full Changelog:|\*\*Full Changelog\*\*:|\*\*Full Changelog:\*\*)[ \t]+(https:\/\/github\.com\/[A-Za-z0-9._~%/?#=&+-]+)$/;
 
 function pieces(line: string): Piece[] {
   const plain = line
@@ -21,8 +27,15 @@ function pieces(line: string): Piece[] {
 export function parseNotes(source: string): Block[] {
   const out: Block[] = [];
   let gap = true;
-  for (const raw of source.replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/)) {
-    const line = raw.trim();
+  // Keep a boundary until after matching so removing a comment cannot create a link.
+  for (const raw of source.replace(/<!--[\s\S]*?-->/g, "\0").split(/\r?\n/)) {
+    const url = changelog.exec(raw.trim())?.[1];
+    if (url) {
+      out.push({ type: "changelog", url });
+      gap = true;
+      continue;
+    }
+    const line = raw.replaceAll("\0", "").trim();
     if (!line || /^([-*_])\1{2,}$/.test(line)) {
       gap = true;
       continue;

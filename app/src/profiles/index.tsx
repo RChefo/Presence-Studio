@@ -1,14 +1,14 @@
 import type { Profile } from "@bindings/Profile";
-import { DotsSixVerticalIcon, DotsThreeIcon, DownloadSimpleIcon, MagnifyingGlassIcon, PlusIcon, StarIcon } from "@phosphor-icons/react";
+import { BroadcastIcon, DotsSixVerticalIcon, DotsThreeIcon, DownloadSimpleIcon, ExportIcon, MagnifyingGlassIcon, PlusIcon, StarIcon } from "@phosphor-icons/react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useMemo, useRef, useState } from "react";
-import { ProfilePicture } from "@/art";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { COLORS, GLYPHS, ProfilePicture } from "@/art";
 import { edit } from "@/engine/draft";
 import { call, editLibrary, get, go, useModel } from "@/engine/store";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
 import { focusSoon } from "@/lib/focus";
-import { goLive } from "@/studio/actions";
+import { changeProfile, goLive } from "@/studio/actions";
 import { liveStatus } from "@/studio/live";
 import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
@@ -19,14 +19,15 @@ import { Select } from "@/ui/select";
 import { shortcutText } from "@/ui/shortcut-input";
 import { moved, useReorder } from "@/ui/reorder";
 import { attempt } from "@/ui/toast";
-import { profileEntries } from "./entries";
+import { useOwnName } from "@/discord/app";
+import { profileEntries, publishLabel } from "./entries";
 import { chooseImport, exportProfiles, importLibrary } from "./files";
 import { newProfile } from "./new";
 
 type Sort = "manual" | "name" | "recent" | "created";
 const ALL = "*";
 const FAVORITES = "*favorites";
-const ROW = 50;
+const ROW = 62;
 
 export function filterProfiles(all: Profile[], query: string, group: string, sort: Sort) {
   const q = query.trim().toLocaleLowerCase();
@@ -57,8 +58,8 @@ export function Profiles() {
   };
 
   return (
-    <div className="grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)] flow:grid-rows-[auto_auto_minmax(212px,1fr)] flow:overflow-y-auto">
-      <PageHeader title={t.profiles.title} subtitle={profiles.length ? t.profiles.count(profiles.length) : undefined}>
+    <div className="work-page grid h-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)] flow:grid-rows-[auto_auto_minmax(212px,1fr)] flow:overflow-y-auto">
+      <PageHeader title={t.profiles.title} subtitle={!profiles.length ? undefined : shown.length < profiles.length ? t.profiles.found(shown.length, t.profiles.count(profiles.length)) : t.profiles.count(profiles.length)}>
         <Menu
           align="end"
           trigger={
@@ -75,19 +76,19 @@ export function Profiles() {
                 if (library) await importLibrary(library, false);
               },
             },
-            { label: `${t.profiles.exportAll}…`, icon: <span className="size-4" />, disabled: !profiles.length, onClick: () => void exportProfiles(get().library.profiles) },
+            { label: `${t.profiles.exportAll}…`, icon: <ExportIcon />, disabled: !profiles.length, onClick: () => void exportProfiles(get().library.profiles) },
           ]}
         />
-        <Button onClick={() => go("templates")}>{t.studio.fromTemplate}</Button>
-        <Button variant="primary" onClick={() => void newProfile()}>
+        {profiles.length > 0 && <Button onClick={() => go("templates")}>{t.studio.fromTemplate}</Button>}
+        <Button variant={profiles.length ? "primary" : "normal"} onClick={() => void newProfile()}>
           <PlusIcon weight="bold" />
           {t.studio.newProfile}
         </Button>
       </PageHeader>
       {profiles.length ? (
         <>
-          <div className="stage flex flex-wrap items-center gap-2 px-6 pb-3 tight:px-4">
-            <div className="relative w-64">
+          <div className="work-toolbar">
+            <div className="relative w-full max-w-72">
               <MagnifyingGlassIcon className="pointer-events-none absolute start-2 top-1.5 size-4 text-ink-3" />
               <Input id="profile-search" type="search" className="ps-8" aria-label={t.common.search} placeholder={t.common.search} value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
@@ -108,8 +109,8 @@ export function Profiles() {
           {shown.length ? (
             <List profiles={shown} onOrder={free ? order : undefined} />
           ) : (
-            <div className="stage px-6 py-4 tight:px-4">
-              <p className="text-ink-2">{query ? t.common.nothingFound(query) : t.common.none}</p>
+            <div role="status" className="work-blank overflow-y-auto">
+              <p className="text-ink-2">{query ? t.common.nothingFound(query) : t.workshop.emptyGroup}</p>
               <Button
                 className="mt-3"
                 onClick={() => {
@@ -124,9 +125,12 @@ export function Profiles() {
           )}
         </>
       ) : (
-        <div className="stage grid content-start justify-items-start gap-2 px-6 py-8 tight:px-4">
+        <div className="work-blank overflow-y-auto row-span-2">
+          <span className="work-spines" aria-hidden>{["coding", "gaming", "designing"].map((icon) =>
+            <ProfilePicture key={icon} icon={icon} color="teal" />)}</span>
           <h2 className="wide text-lg font-bold">{t.profiles.emptyTitle}</h2>
           <p className="max-w-[52ch] text-ink-2">{t.profiles.emptyText}</p>
+          <Button variant="primary" onClick={() => go("templates")}>{t.studio.fromTemplate}</Button>
         </div>
       )}
     </div>
@@ -135,17 +139,18 @@ export function Profiles() {
 
 function List({ profiles, onOrder }: { profiles: Profile[]; onOrder?: (ids: string[]) => void }) {
   const box = useRef<HTMLDivElement>(null);
-  const rows = useVirtualizer({ count: profiles.length, getScrollElement: () => box.current, estimateSize: () => ROW, overscan: 8, getItemKey: (i) => profiles[i]!.id });
-  const ids = profiles.map((p) => p.id);
+  const ids = useMemo(() => profiles.map((p) => p.id), [profiles]);
+  const getItemKey = useCallback((index: number) => ids[index]!, [ids]);
+  const rows = useVirtualizer({ count: ids.length, getScrollElement: () => box.current, estimateSize: () => ROW, overscan: 8, getItemKey });
   const reorder = useReorder({ ids, size: ROW, onOrder: onOrder ?? (() => {}) });
   return (
     <div ref={box} className="overflow-y-auto pb-6">
-      <ul className="stage relative" style={{ height: rows.getTotalSize() }}>
+      <ul className="work-shelf relative" style={{ height: rows.getTotalSize() }}>
         {rows.getVirtualItems().map((row) => {
           const p = profiles[row.index]!;
           return (
-            <li key={p.id} data-row={p.id} aria-setsize={profiles.length} aria-posinset={row.index + 1} className={cn("absolute inset-x-6 tight:inset-x-2", reorder.dragged === p.id && "z-10")} style={{ height: ROW, top: row.start, ...reorder.style(row.index) }}>
-              <Row profile={p} odd={row.index % 2 === 0} grip={onOrder && reorder.grip(row.index)} onMove={onOrder && ((by) => onOrder(moved(ids, row.index, row.index + by)))} />
+            <li key={p.id} data-row={p.id} aria-setsize={profiles.length} aria-posinset={row.index + 1} className={cn("absolute inset-x-0", reorder.dragged === p.id && "z-10")} style={{ height: ROW, top: row.start, ...reorder.style(row.index) }}>
+              <Row profile={p} grip={onOrder && reorder.grip(row.index)} onMove={onOrder && ((by) => onOrder(moved(ids, row.index, row.index + by)))} />
             </li>
           );
         })}
@@ -154,7 +159,7 @@ function List({ profiles, onOrder }: { profiles: Profile[]; onOrder?: (ids: stri
   );
 }
 
-function Row({ profile: p, odd, grip, onMove }: { profile: Profile; odd: boolean; grip?: ReturnType<ReturnType<typeof useReorder>["grip"]>; onMove?: (by: number) => void }) {
+function Row({ profile: p, grip, onMove }: { profile: Profile; grip?: ReturnType<ReturnType<typeof useReorder>["grip"]>; onMove?: (by: number) => void }) {
   const status = useModel((m) => (m.state.profile === p.id ? liveStatus(m.state) : null));
   const draft = useModel((m) => p.id in m.library.drafts);
   const usedBy = useModel((m) => {
@@ -164,12 +169,17 @@ function Row({ profile: p, odd, grip, onMove }: { profile: Profile; odd: boolean
     return rule ? t.profiles.withRule(rule.name || t.automations.newRule) : t.profiles.byHand;
   });
   const failed = useModel((m) => m.state.failedShortcuts.includes(p.id));
-  const entries = profileEntries(p);
-  const text = `${t.kind[p.activity.kind]} · ${[p.activity.name, p.activity.details].filter(Boolean).join(", ") || t.card.ownName}`;
+  const entries = profileEntries(p, draft);
+  const action = publishLabel(draft, status === "live");
+  const ownName = useOwnName(p.activity.appId);
+  const note = status === "live" ? t.workshop.unshared : t.studio.tag.unsaved;
+  const text = `${t.kind[p.activity.kind]} · ${[p.activity.name, p.activity.details].filter(Boolean).join(", ") || ownName}`;
   const shortcut = shortcutText(p.shortcut);
+  const colors = p.icon in GLYPHS ? COLORS[p.color] : undefined;
   return (
     <WithContextMenu entries={entries}>
-      <div className={cn("group grid h-full grid-cols-[24px_36px_minmax(0,1.1fr)_minmax(0,1.5fr)_minmax(0,1.1fr)_96px_auto] items-center gap-3 px-1.5 text-sm hover:bg-key tight:grid-cols-[24px_36px_minmax(0,1fr)_auto] tight:gap-2", odd && "bg-panel")}>
+      <div className="shelf-row">
+        <div className="shelf-band" data-art={p.icon} style={colors ? { backgroundColor: colors[0], color: colors[1] } : undefined}>
         {grip ? (
           <button
             type="button"
@@ -182,53 +192,43 @@ function Row({ profile: p, odd, grip, onMove }: { profile: Profile; odd: boolean
               onMove?.(by);
             }}
             aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-            className="grid size-6 touch-none place-items-center text-ink-3 hover:text-ink"
+            className="grid h-full w-full touch-none cursor-grab place-items-center"
           >
             <DotsSixVerticalIcon weight="bold" />
           </button>
         ) : (
-          <span className="grid place-items-center text-ink-2">{p.favorite && <StarIcon weight="fill" />}</span>
+          <span />
         )}
-        <span className="size-9 overflow-hidden">
-          <ProfilePicture icon={p.icon} color={p.color} />
-        </span>
-        <span className="flex min-w-0 items-center gap-2 tight:flex-wrap tight:gap-y-0">
-          <button type="button" data-main="" dir="auto" onClick={() => edit(p.id)} className="h-7 min-w-0 truncate text-md font-semibold hover:underline tight:h-6">
-            {p.name}
-          </button>
-          {grip && p.favorite && <StarIcon weight="fill" aria-label={t.profiles.favorites} className="size-3.5 shrink-0 text-ink-2" />}
-          {status && (
-            <span className={cn("shrink-0 rounded-sm px-1.5 py-px text-xs font-extrabold", status === "live" ? "bg-live text-live-ink" : "bg-key text-ink-2")}>{t.studio.tag[status]}</span>
-          )}
-          {draft && <span className="shrink-0 text-xs text-ink-3">{t.studio.tag.unsaved}</span>}
-          {/* The columns after this one, where there is no room for them. */}
-          <span dir="auto" className="hidden basis-full truncate text-xs text-ink-2 tight:block">
-            {[text, usedBy, shortcut].filter(Boolean).join(" · ")}
+        <button type="button" data-main="" title={p.name} onClick={() => edit(p.id)} className="shelf-profile">
+          <span className="shelf-art"><ProfilePicture icon={p.icon} color={p.color} /></span>
+          <span className="min-w-0 text-start">
+            <bdi className="block truncate font-bold">{p.name}</bdi>
+            <span className="flex min-w-0 items-center gap-1 text-xs">
+              {status && <span className={cn("truncate rounded-sm px-1 font-bold", status === "live" && "bg-live text-live-ink")}>{t.studio.tag[status]}</span>}
+              {draft && <span className="truncate" title={note}>{status && "· "}{note}</span>}
+              {!status && !draft && <bdi className="truncate">{p.category}</bdi>}
+            </span>
           </span>
-        </span>
-        <span dir="auto" className="truncate text-ink-2 tight:hidden">
-          {text}
-        </span>
-        <span dir="auto" className="truncate text-ink-2 tight:hidden">
-          {usedBy}
-        </span>
-        <kbd className={cn("truncate font-sans text-xs text-ink-3 tight:hidden", failed && "text-bad line-through")} title={failed ? t.profiles.shortcutTaken : undefined}>
+        </button>
+        <button className="shelf-star" type="button" aria-pressed={p.favorite}
+          aria-label={p.favorite ? t.profiles.unfavoriteOf(p.name) : t.profiles.favoriteOf(p.name)}
+          onClick={() => void changeProfile(p, { favorite: !p.favorite })}>
+          <StarIcon weight={p.favorite ? "fill" : "regular"} size={16} />
+        </button>
+        </div>
+        <button type="button" tabIndex={-1} onClick={() => edit(p.id)} className="shelf-description" title={[text, usedBy, shortcut].filter(Boolean).join(" · ")}>
+          <bdi className="block truncate font-medium">{text}</bdi>
+          <bdi className="block truncate text-sm text-ink-3">{usedBy}</bdi>
+        </button>
+        <kbd className={cn("shelf-key truncate font-sans text-xs text-ink-2", failed && "text-bad line-through")} title={failed ? t.profiles.shortcutTaken : shortcut}>
           {shortcut}
         </kbd>
-        <span className="flex gap-1">
-          <Button variant="quiet" idle={!!status} aria-label={t.studio.goLiveOf(p.name)} onClick={() => void goLive(p.id)}>
-            {t.studio.goLive}
-          </Button>
-          <Menu
-            align="end"
-            trigger={
-              <IconButton label={`${t.common.more}: ${p.name}`}>
-                <DotsThreeIcon weight="bold" />
-              </IconButton>
-            }
-            entries={entries}
-          />
-        </span>
+        <Button variant="quiet" className="shelf-action" idle={!!status && !draft}
+          aria-label={action + " · " + p.name} title={action}
+          onClick={() => void goLive(p.id)}>
+          <BroadcastIcon /><span>{action}</span>
+        </Button>
+        <Menu align="end" trigger={<IconButton label={t.common.more + " · " + p.name}><DotsThreeIcon weight="bold" /></IconButton>} entries={entries} />
       </div>
     </WithContextMenu>
   );

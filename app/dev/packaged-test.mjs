@@ -3,7 +3,7 @@
 // Runs on its own data folder and a stand-in for Discord. Windows only.
 import { chromium } from "@playwright/test";
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -38,8 +38,8 @@ const mock = spawn(join(root, "target/debug/examples/mock.exe"), [pipe], { stdio
 let received = "";
 mock.stdout.on("data", (d) => (received += d));
 
-async function open() {
-  const app = spawn(join(bin, "presence-studio.exe"), [], { env, stdio: "ignore" });
+async function open(more = {}) {
+  const app = spawn(join(bin, "presence-studio.exe"), [], { env: { ...env, ...more }, stdio: "ignore" });
   const ended = new Promise((r) => app.once("exit", (code) => r(code)));
   let browser;
   await until(async () => (browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => undefined)), 15000);
@@ -53,18 +53,44 @@ async function open() {
 const within = (promise, ms) => Promise.race([promise, sleep(ms).then(() => "still there")]);
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const invoke = (page, name, args) => page.evaluate(([n, a]) => window.__TAURI_INTERNALS__.invoke(n, a).then((v) => v, (e) => `refused: ${e}`), [name, args]);
-const draft = (page) => page.getByRole("region", { name: "Draft", exact: true });
+const draft = (page) => page.locator(".cut-stage");
+
+/** Without Playwright, because it makes every page count as visible. */
+async function rests() {
+  const app = spawn(join(bin, "presence-studio.exe"), [], { env, stdio: "ignore" });
+  const ended = new Promise((r) => app.once("exit", r));
+  let target;
+  await until(async () => (target = (await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json(), () => [])).find((x) => x.type === "page")), 15000);
+  const socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => (socket.onopen = r));
+  let answer;
+  socket.onmessage = (m) => answer(JSON.parse(m.data).result?.result?.value);
+  const state = () => new Promise((r) => {
+    answer = r;
+    socket.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression: "document.visibilityState" } }));
+  });
+  // 6 minimises and 9 restores the window of the program that was started here.
+  const powershell = (text) => execFileSync("powershell.exe", ["-NoProfile", "-EncodedCommand", Buffer.from(text, "utf16le").toString("base64")], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  const window = powershell(`(Get-Process -Id ${app.pid}).MainWindowHandle`);
+  const show = (how) => powershell(`Add-Type -Namespace U -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int n);'; [void][U.W]::ShowWindow([IntPtr]${window}, ${how})`);
+  await until(async () => (await state()) === "visible");
+  show(6);
+  check(await until(async () => (await state()) === "hidden"), "the page rests while the window is minimised");
+  show(9);
+  check(await until(async () => (await state()) === "visible"), "and wakes up with it");
+  socket.close();
+  execFileSync(join(bin, "presence-engine.exe"), ["--quit"], { env });
+  await Promise.race([ended, sleep(5000)]);
+  await until(() => !processes().length);
+}
 
 let page;
 try {
+  await rests();
   let w = await open();
   page = w.page;
-  await button(page, "Start").click();
-  await page.getByLabel("Application ID").fill("123456789012345678");
-  await button(page, "Next").click();
-  await button(page, "Coding").click();
-  await button(page, "Next").click();
-  await page.getByRole("button", { name: /Open the studio|Finish|Done/ }).click();
+  // Gaming is chosen already. A package has a Discord application in it, so nobody is asked for one.
+  await page.getByRole("button", { name: /^Open the studio/ }).click();
   await draft(page).waitFor();
   check(true, "first start");
 
@@ -96,10 +122,55 @@ try {
   await until(() => processes().length === 1);
   check(processes().map((p) => p.Name).join() === "presence-engine.exe", "only the engine goes on", processes().map((p) => p.Name).join());
 
-  w = await open();
+  // Nothing listens there, so this window cannot reach the internet.
+  const nowhere = "http://127.0.0.1:9";
+  w = await open({ HTTPS_PROXY: nowhere, HTTP_PROXY: nowhere, ALL_PROXY: nowhere });
   page = w.page;
   await draft(page).waitFor();
   check(true, "opening it again");
+
+  const cutOff = String(await invoke(page, "discord_app", { id: "123456789012345678" })) === "refused: no answer";
+  check(cutOff, "this window is cut off from the internet");
+  if (cutOff) {
+    const dialog = page.locator(".picture-library");
+    const choose = async (name) => {
+      await page.locator(".cut-pair [data-slot=large]").click();
+      await dialog.locator("input[type=file]").setInputFiles(join(import.meta.dirname, name));
+      await dialog.locator(".crop-window").waitFor();
+    };
+    await choose("look-moving.gif");
+    await dialog.getByRole("button", { name: "Play GIF" }).click();
+    const plays = () => dialog.locator(".picture-proof-pair img").evaluate((i) => i.naturalWidth > 0, null, { timeout: 2000 }).catch(() => false);
+    check(await until(plays), "a GIF from the computer plays in the preview");
+    const { frames, side, type } = await page.evaluate(async (gif) => {
+      const file = Uint8Array.from(atob(gif), (c) => c.charCodeAt(0));
+      const cut = await window.__TAURI_INTERNALS__.invoke("picture_gif", file.buffer, { headers: { square: "60 0 200" } });
+      const d = new ImageDecoder({ data: cut, type: "image/gif" });
+      await d.tracks.ready;
+      await d.completed;
+      return { frames: d.tracks.selectedTrack.frameCount, side: (await d.decode()).image.codedWidth, type: new TextDecoder().decode(new Uint8Array(cut, 0, 6)) };
+    }, readFileSync(join(import.meta.dirname, "look-moving.gif"), "base64"));
+    check(frames === 12 && side === 200 && type === "GIF89a", "and is cut without losing a frame", `${frames} frames of ${side} px`);
+    await page.keyboard.press("Escape");
+
+    await dialog.waitFor({ state: "detached" });
+    await choose("look-photo.jpg");
+    await dialog.getByRole("button", { name: "Use picture" }).click();
+    await dialog.waitFor({ state: "detached" });
+    check(!existsSync(join(data, "pictures.json")) || !/"agreed":\["/.test(readFileSync(join(data, "pictures.json"), "utf8")), "a chosen picture stays on this computer");
+    await page.locator("#go-live").click();
+    const upload = page.locator(".picture-upload");
+    await upload.waitFor();
+    check(await upload.getByText(/Anyone with the link/).isVisible(), "asks before the first upload");
+    await upload.getByRole("button", { name: "Agree and upload" }).click();
+    const failed = await upload.getByRole("alert").textContent({ timeout: 20_000 });
+    check(/internet connection/.test(failed), "says that there is no connection", failed);
+    const kept = JSON.parse(readFileSync(join(data, "pictures.json"), "utf8"));
+    // The draft still shows the picture, so it stays for the next try. There is no address, because nothing was sent.
+    const files = readdirSync(join(data, "pictures"));
+    check(kept.agreed.join() === "img402" && kept.items.length === 1 && kept.items[0].url.startsWith("local:") && files.length <= 2 && files.every((f) => f.startsWith(kept.items[0].id)), "remembers the answer and keeps only the picture of the draft", JSON.stringify([kept.items.map((i) => i.url), files]));
+    await page.keyboard.press("Escape");
+  }
   execFileSync(join(bin, "presence-engine.exe"), ["--quit"], { env });
   check((await within(w.ended, 5000)) === 0, "quitting ends the window too");
   await sleep(1500);

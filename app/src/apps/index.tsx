@@ -1,6 +1,8 @@
 import type { AppRef } from "@bindings/AppRef";
 import type { DetectionMode } from "@bindings/DetectionMode";
-import { DotsSixVerticalIcon, DotsThreeIcon, PlusIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, DotsSixVerticalIcon, DotsThreeIcon, PlusIcon } from "@phosphor-icons/react";
+import { ProfilePicture } from "@/art";
+import { TILES } from "@/templates/format";
 import { call, changeSettings, editLibrary, get, useModel } from "@/engine/store";
 import { t } from "@/i18n";
 import { cn } from "@/lib/cn";
@@ -12,7 +14,7 @@ import { Button } from "@/ui/button";
 import { IconButton } from "@/ui/icon-button";
 import { Menu } from "@/ui/menu";
 import { NumberInput } from "@/ui/number-input";
-import { PageHeader } from "@/ui/page";
+import { AutomaticHeader } from "@/ui/page";
 import { ProfileSelect } from "@/ui/profile-select";
 import { moved, useReorder } from "@/ui/reorder";
 import { Segmented } from "@/ui/segmented";
@@ -44,36 +46,62 @@ export function Apps() {
   const set = (change: Partial<typeof detection>) => attempt(() => changeSettings({ detection: { ...detection, ...change } }), t.settings.notSaved);
   const setIdle = (change: Partial<typeof idle>) => attempt(() => changeSettings({ idle: { ...idle, ...change } }), t.settings.notSaved);
 
-  const add = async (choice: AppChoice) => {
-    const known = get().knownApps.find((k) => k.id === choice.id);
-    // A matching profile is used if there is one, and made from the starter otherwise.
+  const suggest = (choice: AppChoice) => {
+    const m = get();
+    const known = m.knownApps.find((k) => k.id === choice.id);
     const template = known && starter(known.starter);
-    let profile = template ? get().library.profiles.find((p) => p.icon === template.icon)?.id : undefined;
-    if (!profile && template) profile = (await addTemplate(template, false))?.id;
+    return { template, profile: template && m.library.profiles.find((p) => p.icon === template.icon) };
+  };
+  const add = async (choice: AppChoice) => {
+    const match = suggest(choice);
+    const { template } = match;
+    let profile = match.profile?.id;
+    if (!profile && template) {
+      profile = (await addTemplate(template, false))?.id;
+      if (!profile) return;
+    }
     const added = await setApps([...get().library.apps, { ...choice, profile: profile ?? null, ignored: false, privacy: { hideName: false, hideDetails: false } }]);
-    if (added && !get().settings.detection.enabled) void setDetection(true);
+    if (added && !apps.length) keepFocus(row(choice.id), heading);
+    if (added && (can.foreground || can.launches) && !get().settings.detection.enabled) void setDetection(true);
   };
   const ids = apps.map((a) => a.id);
   const reorder = useReorder({ ids, onOrder: (next) => void setApps(next.map((id) => apps.find((a) => a.id === id)!)) });
 
+  const picker = (
+    <AppPicker
+      exclude={ids}
+      onPick={add}
+      hint={!detection.enabled && (can.foreground || can.launches) ? t.workshop.enableHint : undefined}
+      result={(choice) => {
+        const { template, profile } = suggest(choice);
+        if (!template) return null;
+        return (
+          <span className="ms-auto flex max-w-[48%] items-center gap-1.5 text-xs font-semibold">
+            <ArrowRightIcon className="rtl:-scale-x-100" />
+            <span className="size-5 shrink-0 overflow-hidden rounded-sm">
+              <ProfilePicture icon={template.icon} color={TILES[template.category]} />
+            </span>
+            <bdi className="truncate">{profile?.name ?? template.name}</bdi>
+          </span>
+        );
+      }}
+      trigger={
+        <Button variant="primary" size={apps.length ? "md" : "lg"} className={apps.length ? undefined : "mt-1.5"}>
+          <PlusIcon weight="bold" />
+          {t.workshop.linkApp}
+        </Button>
+      }
+    />
+  );
+
   return (
-    <div className="relative h-full overflow-y-auto pb-6">
-      <PageHeader title={t.apps.title} subtitle={t.apps.subtitle}>
-        <AppPicker
-          exclude={ids}
-          onPick={add}
-          trigger={
-            <Button variant="primary">
-              <PlusIcon weight="bold" />
-              {t.apps.add}
-            </Button>
-          }
-        />
-      </PageHeader>
-      <div className="stage grid grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)] gap-8 px-6 narrow:grid-cols-1 tight:px-4">
+    <div className="work-scroll">
+      <AutomaticHeader apps>{apps.length > 0 && picker}</AutomaticHeader>
+      <div className="work-auto" data-empty={!apps.length || undefined}>
         <div className="min-w-0">
-          {!detection.enabled && (
-            <div className="mb-4 grid justify-items-start gap-2 bg-panel p-4">
+          <h2 className="mb-4 text-lg font-bold">{t.apps.subtitle}</h2>
+          {apps.length > 0 && !detection.enabled && (
+            <div className="mb-4 grid justify-items-start gap-2 rounded-lg bg-panel p-4">
               <p className="font-medium">{t.apps.detectionOff}</p>
               <p className="max-w-[62ch] text-sm text-ink-2">{t.apps.detectionHow}</p>
               <Button variant="primary" className="mt-1" disabled={!can.foreground && !can.launches} onClick={() => setDetection(true)}>
@@ -83,12 +111,11 @@ export function Apps() {
             </div>
           )}
           {apps.length ? (
-            <ul className="relative">
+            <ul className="relative divide-y divide-rule">
               {apps.map((a, i) => (
                 <li key={a.id} data-row={a.id} className={cn("relative", reorder.dragged === a.id && "z-10")} style={reorder.style(i)}>
                   <Row
                     app={a}
-                    odd={i % 2 === 0}
                     grip={reorder.grip(i)}
                     onMove={(by) => void setApps(moved(apps, i, i + by))}
                     onChange={(change) => void setApps(apps.map((x) => (x.id === a.id ? { ...x, ...change } : x)))}
@@ -109,55 +136,65 @@ export function Apps() {
               ))}
             </ul>
           ) : (
-            detection.enabled && (
-              <div className="grid justify-items-start gap-1.5 py-4">
-                <h2 className="wide text-lg font-bold">{t.apps.emptyTitle}</h2>
-                <p className="max-w-[52ch] text-ink-2">{t.apps.emptyText}</p>
-              </div>
-            )
+            <div className="work-blank">
+              <span className="flex items-center gap-4" aria-hidden>
+                <AppIcon className="size-10" />
+                <ArrowRightIcon className="text-act rtl:-scale-x-100" />
+                <span className="size-14 overflow-hidden rounded-md"><ProfilePicture icon="coding" color="teal" /></span>
+              </span>
+              <h2 className="text-lg font-bold">{t.apps.emptyTitle}</h2>
+              <p className="max-w-[42ch] text-ink-2">{t.workshop.linkHint}</p>
+              {picker}
+            </div>
           )}
         </div>
-        <div>
-          <Group title={t.apps.behaviour}>
-            <SwitchRow label={t.apps.detection} hint={detection.enabled ? t.apps.detectionHow : undefined} checked={detection.enabled} disabled={!detection.enabled && !can.foreground && !can.launches} onChange={setDetection} />
-            <div className="grid gap-2 py-2.5">
-              <span className="font-medium">{t.apps.mode}</span>
-              <Segmented
-                label={t.apps.mode}
-                value={detection.mode}
-                onChange={(mode: DetectionMode) => set({ mode })}
-                options={[
-                  { value: "foreground", label: t.apps.modes.foreground },
-                  { value: "order", label: t.apps.modes.order },
-                ]}
-                className="auto-cols-auto grid-flow-row"
-              />
-            </div>
-            <SettingRow label={t.apps.delay} hint={t.apps.delayHint}>
-              <NumberInput label={t.apps.delay} value={detection.delayS} max={600} unit={t.common.secondsUnit} onChange={(delayS) => set({ delayS })} />
-            </SettingRow>
-            <SettingRow label={t.apps.linger}>
-              <NumberInput label={t.apps.linger} value={detection.lingerS} max={3600} unit={t.common.secondsUnit} onChange={(lingerS) => set({ lingerS })} />
-            </SettingRow>
-            <SwitchRow label={t.apps.manualFirst} checked={detection.manualFirst} onChange={(manualFirst) => set({ manualFirst })} />
-          </Group>
-          <Group title={t.apps.when}>
-            <SwitchRow label={t.apps.idle} checked={idle.enabled} disabled={!can.idle && !idle.enabled} onChange={(enabled) => setIdle({ enabled })}>
-              <div className="mt-1.5">
-                <NumberInput label={t.apps.idle} value={idle.minutes} min={1} max={600} unit={t.common.minutesUnit} disabled={!idle.enabled} onChange={(minutes) => setIdle({ minutes })} />
+        <aside>
+          <details key={String(!!apps.length)} open={apps.length > 0 || undefined}>
+            <summary className="cursor-pointer text-lg font-bold">{t.apps.behaviour}</summary>
+            <Group>
+              <SwitchRow label={t.apps.detection} hint={detection.enabled ? t.apps.detectionHow : undefined} checked={detection.enabled} disabled={!detection.enabled && !can.foreground && !can.launches} onChange={setDetection} />
+              <div className="grid gap-2 py-2.5">
+                <span className="font-medium">{t.apps.mode}</span>
+                <Segmented
+                  label={t.apps.mode}
+                  value={detection.mode}
+                  onChange={(mode: DetectionMode) => set({ mode })}
+                  options={[
+                    { value: "foreground", label: t.apps.modes.foreground },
+                    { value: "order", label: t.apps.modes.order },
+                  ]}
+                  className="auto-cols-auto grid-flow-row"
+                />
               </div>
-            </SwitchRow>
-            <SwitchRow label={t.apps.lock} checked={idle.onLock} disabled={!can.lock && !idle.onLock} onChange={(onLock) => setIdle({ onLock })} />
-          </Group>
-        </div>
+              <SettingRow label={t.apps.delay} hint={t.apps.delayHint}>
+                <NumberInput label={t.apps.delay} value={detection.delayS} max={600} unit={t.common.secondsUnit} onChange={(delayS) => set({ delayS })} />
+              </SettingRow>
+              <SettingRow label={t.apps.linger}>
+                <NumberInput label={t.apps.linger} value={detection.lingerS} max={3600} unit={t.common.secondsUnit} onChange={(lingerS) => set({ lingerS })} />
+              </SettingRow>
+              <SwitchRow label={t.apps.manualFirst} hint={<span className="text-xs">{t.apps.manualFirstHint}</span>}
+                checked={detection.manualFirst} onChange={(manualFirst) => set({ manualFirst })} />
+            </Group>
+          </details>
+          <details key={apps.length ? "away" : "empty-away"} open={apps.length > 0 || undefined}>
+            <summary className="cursor-pointer text-lg font-bold">{t.apps.when}</summary>
+            <Group>
+              <SwitchRow label={t.apps.idle} checked={idle.enabled} disabled={!can.idle && !idle.enabled} onChange={(enabled) => setIdle({ enabled })}>
+                <div className="mt-1.5">
+                  <NumberInput label={t.apps.idle} value={idle.minutes} min={1} max={600} unit={t.common.minutesUnit} disabled={!idle.enabled} onChange={(minutes) => setIdle({ minutes })} />
+                </div>
+              </SwitchRow>
+              <SwitchRow label={t.apps.lock} checked={idle.onLock} disabled={!can.lock && !idle.onLock} onChange={(onLock) => setIdle({ onLock })} />
+            </Group>
+          </details>
+        </aside>
       </div>
     </div>
   );
 }
 
-function Row({ app: a, odd, grip, onMove, onChange, onRemove }: {
+function Row({ app: a, grip, onMove, onChange, onRemove }: {
   app: AppRef;
-  odd: boolean;
   grip: ReturnType<ReturnType<typeof useReorder>["grip"]>;
   onMove: (by: number) => void;
   onChange: (change: Partial<AppRef>) => void;
@@ -174,8 +211,7 @@ function Row({ app: a, odd, grip, onMove, onChange, onRemove }: {
     <div
       data-bar={live ? "on" : ""}
       className={cn(
-        "grid min-h-[49px] grid-cols-[24px_20px_minmax(0,1fr)_minmax(0,190px)_28px] items-center gap-3 border-s-4 border-transparent ps-1 pe-2 tight:grid-cols-[24px_20px_minmax(0,1fr)_28px] tight:gap-y-1 tight:py-2",
-        odd ? "bg-panel" : "bg-room",
+        "app-link",
         live && "border-live",
       )}
     >
@@ -194,13 +230,14 @@ function Row({ app: a, odd, grip, onMove, onChange, onRemove }: {
       >
         <DotsSixVerticalIcon weight="bold" />
       </button>
-      <AppIcon path={front?.path} />
+      <AppIcon path={front?.path} className="size-7" />
       <span className="min-w-0">
-        <b dir="auto" className="block truncate font-semibold">
+        <b dir="auto" title={name} className="block truncate text-body font-bold">
           {name}
         </b>
         {(front || hidden) && <span className="block truncate text-xs text-ink-2">{[front && t.apps.inFront, hidden].filter(Boolean).join(" · ")}</span>}
       </span>
+      <ArrowRightIcon aria-hidden className="text-act rtl:-scale-x-100 tight:hidden" />
       {a.ignored ? (
         <span className="text-sm text-ink-2 tight:col-start-3 tight:row-start-2">{t.apps.ignored}</span>
       ) : (
@@ -209,7 +246,7 @@ function Row({ app: a, odd, grip, onMove, onChange, onRemove }: {
       <Menu
         align="end"
         trigger={
-          <IconButton data-main="" label={`${t.common.more}: ${name}`} className="tight:col-start-4 tight:row-start-1">
+          <IconButton data-main="" label={`${t.common.more} · ${name}`} className="tight:col-start-4 tight:row-start-1">
             <DotsThreeIcon weight="bold" />
           </IconButton>
         }

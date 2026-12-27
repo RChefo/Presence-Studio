@@ -8,3 +8,4 @@ app/src-tauri/gen/
 app/src-tauri/binaries/
 __pycache__/
 app/test-results/
+.discord-app

@@ -11,7 +11,7 @@ import { attempt } from "@/ui/toast";
 import { Changelog } from "./changelog";
 import { type Step, cancel, dismissFinished, install, isWorking, later, useOffer, useStep } from "./state";
 
-const strip = "flex min-h-10 flex-wrap items-center gap-x-3 gap-y-1.5 bg-glass px-4 py-1.5 text-sm wrap-anywhere tight:px-3";
+const strip = "flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1.5 border-s-4 border-act bg-panel px-5 py-2 text-sm wrap-anywhere tight:px-3";
 const Strip = ({ children }: { children: ReactNode }) => <section aria-label={t.settings.sections.updates} className={strip}>{children}</section>;
 const actions = "ms-auto flex max-w-full flex-wrap justify-end gap-2";
 
@@ -36,7 +36,7 @@ export function UpdateProgress({ step }: { step: Step }) {
           aria-label={u.downloading}
           max={1}
           value={ratio}
-          className="h-1.5 min-w-14 flex-1 appearance-none overflow-hidden rounded-full bg-(--rule) tight:order-last tight:basis-full [&::-webkit-progress-bar]:bg-(--rule) [&::-webkit-progress-value]:bg-ink"
+          className="h-1.5 min-w-14 flex-1 appearance-none overflow-hidden rounded-full bg-(--rule) tight:order-last tight:basis-full [&::-webkit-progress-bar]:bg-(--rule) [&::-webkit-progress-value]:bg-act"
         />
         <span className="nums flex flex-wrap gap-x-2 text-ink-2">
           {ratio !== undefined && <strong className="text-ink">{u.percent(ratio)}</strong>}
@@ -113,7 +113,7 @@ export function UpdateNotice() {
   };
   const buttons = (
     <>
-      <Button onClick={remind}>{u.later}</Button>
+      <Button variant="quiet" onClick={remind}>{u.later}</Button>
       <Button variant="primary" disabled={step.type === "checking"} onClick={start}>
         {failed ? u.retry : u.install}
       </Button>
@@ -124,15 +124,15 @@ export function UpdateNotice() {
       {failed ? (
         <Problem>{u.failed}</Problem>
       ) : (
-        <div className="flex min-w-0 items-center gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
           <div className="nums flex flex-wrap items-center gap-x-3">
             <span className="flex items-center gap-2 font-semibold">
-              <DownloadSimpleIcon aria-hidden weight="bold" className="size-4 shrink-0" />
+              <DownloadSimpleIcon aria-hidden weight="bold" className="size-5 shrink-0 text-act" />
               {u.available(offer.version)}
             </span>
             <span className="text-ink-2">{u.current(current)}</span>
           </div>
-          <Button variant="quiet" className="px-1 underline underline-offset-2" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+          <Button variant="quiet" className="px-2 font-semibold text-act underline underline-offset-4" aria-haspopup="dialog" onClick={() => setOpen(true)}>
             {u.whatsNew}
           </Button>
         </div>
@@ -144,7 +144,7 @@ export function UpdateNotice() {
         title={u.available(offer.version)}
         description={u.current(current)}
         footer={buttons}
-        className="max-w-lg"
+        className="max-w-xl"
       >
         <div role="region" aria-label={u.whatsNew} tabIndex={0}>
           <Changelog notes={offer.notes} />

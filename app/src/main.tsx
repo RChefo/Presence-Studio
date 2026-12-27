@@ -9,6 +9,9 @@ const root = document.documentElement;
 const visibility = () => root.toggleAttribute("data-hidden", document.hidden);
 document.addEventListener("visibilitychange", visibility);
 addEventListener("pagehide", flushDraft);
+// Whatever lands beside a place for pictures would otherwise replace the page. Text can go into fields.
+for (const type of ["dragover", "drop"])
+  addEventListener(type, (e) => (e.target as Element | null)?.closest?.("input, textarea") || e.preventDefault());
 
 root.dataset.motion = localStorage.getItem("motion") ?? "";
 

@@ -128,6 +128,9 @@ export function discard(id: string) {
   if (profile) change(id, "*discard", profile.activity);
 }
 
+/** The version in the editor. */
+export const activityOf = (id: string) => history(id)?.now;
+
 export async function save(id: string) {
   const profile = saved(id);
   const h = history(id);
@@ -136,6 +139,29 @@ export async function save(id: string) {
   unsent = null;
   const stored = await call("saveProfile", { profile: { ...profile, activity: h.now } });
   putProfile(stored);
+  changed();
+}
+
+/** Use another address for a picture, in every profile and draft and in what can be undone. */
+export async function replacePicture(from: string[], to: string) {
+  const old = (src: string) => src !== to && from.includes(src);
+  const swap = (a: Activity): Activity =>
+    old(a.large.src) || old(a.small.src)
+      ? { ...a, large: { ...a.large, src: old(a.large.src) ? to : a.large.src }, small: { ...a.small, src: old(a.small.src) ? to : a.small.src } }
+      : a;
+  flushDraft();
+  for (const [id, h] of drafts) drafts.set(id, { ...h, past: h.past.map(swap), now: swap(h.now), future: h.future.map(swap) });
+  changed();
+  for (const profile of get().library.profiles) {
+    const kept = get().library.drafts[profile.id];
+    const activity = swap(profile.activity);
+    // Saving a profile ends its draft.
+    if (activity !== profile.activity) putProfile(await call("saveProfile", { profile: { ...profile, activity } }));
+    if (!kept || (activity === profile.activity && swap(kept) === kept)) continue;
+    const draft = swap(kept);
+    await call("setDraft", { id: profile.id, activity: draft });
+    editLibrary({ drafts: { ...get().library.drafts, [profile.id]: draft } });
+  }
   changed();
 }
 
@@ -228,3 +254,6 @@ export function resetDrafts() {
   unsent = null;
   changed();
 }
+
+// For the tests and for looking at pages while working on them.
+if (import.meta.env.DEV) Object.assign((window as unknown as { studio: object }).studio, { edit });

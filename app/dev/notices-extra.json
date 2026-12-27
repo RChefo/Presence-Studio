@@ -1,4 +1,6 @@
 [
-  { "name": "Archivo", "version": "variable, subset", "license": "OFL-1.1", "url": "https://github.com/Omnibus-Type/Archivo", "file": "licenses/Archivo-OFL.txt" },
-  { "name": "Noto Sans Arabic", "version": "variable, subset", "license": "OFL-1.1", "url": "https://github.com/notofonts/arabic", "file": "licenses/NotoSansArabic-OFL.txt" }
+  { "name": "Noto Sans Arabic", "version": "variable, subset", "license": "OFL-1.1", "url": "https://github.com/notofonts/arabic", "file": "licenses/NotoSansArabic-OFL.txt" },
+  { "name": "Bricolage Grotesque", "version": "variable, subset", "license": "OFL-1.1", "url": "https://github.com/ateliertriay/bricolage", "file": "licenses/BricolageGrotesque-OFL.txt" },
+  { "name": "Hanken Grotesk", "version": "variable, subset, as Preview Sans", "license": "OFL-1.1", "url": "https://github.com/marcologous/hanken-grotesk", "file": "licenses/HankenGrotesk-OFL.txt" },
+  { "name": "Source Code Pro", "version": "digits only, as Preview Digits", "license": "OFL-1.1", "url": "https://github.com/adobe-fonts/source-code-pro", "file": "licenses/SourceCodePro-OFL.txt" }
 ]

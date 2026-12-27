@@ -2,6 +2,7 @@ import type { Activity } from "@bindings/Activity";
 import type { Source } from "@bindings/Source";
 import { artUrl, drawings } from "@/art";
 import { t } from "@/i18n";
+import { isLocal } from "@/lib/pictures";
 import { EMPTY_ACTIVITY } from "@/profiles/new";
 
 /**
@@ -150,9 +151,11 @@ export function readTemplate(v: unknown): Read {
 export function writeTemplate(name: string, icon: string, subject: string, a: Activity): Record<string, unknown> {
   const keep = <T,>(v: T, empty: T) => (JSON.stringify(v) === JSON.stringify(empty) ? undefined : v);
   const pic = (i: Activity["large"]) => {
-    if (!i.src && !i.text && !i.url) return undefined;
-    const known = drawings.find((d) => artUrl(d) === i.src);
-    return { src: known ? `art:${known}` : i.src, text: i.text || undefined, url: i.url || undefined };
+    // A picture that is only on this computer would mean nothing to anybody else.
+    const src = isLocal(i.src) ? "" : i.src;
+    if (!src && !i.text && !i.url) return undefined;
+    const known = drawings.find((d) => artUrl(d) === src);
+    return { src: known ? `art:${known}` : src, text: i.text || undefined, url: i.url || undefined };
   };
   const { appId: _, large, small, timer, ...rest } = a;
   const empty = EMPTY_ACTIVITY as unknown as Json;

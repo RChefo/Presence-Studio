@@ -30,7 +30,7 @@ fn connection(c: &Connection) -> &'static str {
         Connection::Connecting => "Connecting to Discord",
         Connection::Connected { .. } => "Connected to Discord",
         Connection::SignedOut => "Discord is signed out",
-        Connection::AppIdRefused => "Discord refused the application ID",
+        Connection::AppIdRefused => "Discord did not accept the connection",
         Connection::Outdated => "Discord needs a newer version of this app",
     }
 }
@@ -123,57 +123,65 @@ pub fn model(state: &State, lib: &Library) -> TrayModel {
     }
 }
 
-type Ink = [u8; 3];
-const TILE: Ink = [0x2a, 0x2b, 0x2d];
-const PAPER: Ink = [0xf4, 0xf4, 0xf1];
-const DIM: Ink = [0x92, 0x94, 0x97];
-const LIVE: Ink = [0xff, 0xa2, 0x1a];
+type Ink = [f32; 3];
+const PICTURE: Ink = [255.0, 101.0, 65.0];
+const LIVE: Ink = [255.0, 207.0, 84.0];
+const CORE: Ink = [53.0, 32.0, 64.0];
+const DIM: Ink = [146.0, 142.0, 152.0];
 
-/// The mark in four states that differ in shape, not only in colour: two frames, the front one
-/// filled while something is live, a bar in its place in Privacy Mode, and none without Discord.
+/// The mark in four states that differ in shape, not only in colour: a picture with a round place
+/// cut out of it. The place holds a full disc while something is live, a ring when nothing is, a
+/// disc with a bar in Privacy Mode, and nothing without Discord.
 ///
-/// Drawn on a 16 px grid, so every edge is sharp at 16 and 32 px. The dark tile keeps it readable
-/// on light and dark taskbars. macOS uses only the opacity, so there it has no tile.
+/// macOS uses only the opacity.
 pub fn icon(state: TrayState) -> (Vec<u8>, u32, u32) {
-    let tile = cfg!(not(target_os = "macos"));
-    draw(state, tile)
+    draw(state, cfg!(not(target_os = "macos")))
 }
 
-fn draw(state: TrayState, tile: bool) -> (Vec<u8>, u32, u32) {
+fn draw(state: TrayState, colour: bool) -> (Vec<u8>, u32, u32) {
     const N: usize = 32;
-    let mut px = vec![[0u8; 4]; N * N];
-    // In half pixels of the 16 px grid.
-    let mut fill = |x0: usize, y0: usize, x1: usize, y1: usize, ink: Option<Ink>| {
-        for row in px.chunks_mut(N).take(y1).skip(y0) {
-            row[x0..x1].fill(ink.map_or([0; 4], |[r, g, b]| [r, g, b, 255]));
+    /// Samples along each side of a pixel, for smooth edges.
+    const S: usize = 4;
+    let ink = |x: f32, y: f32| -> Option<Ink> {
+        let from = |cx: f32, cy: f32| ((x - cx).powi(2) + (y - cy).powi(2)).sqrt();
+        let badge = from(23.0, 23.0);
+        if badge >= 10.5 {
+            let (nx, ny) = (x.clamp(7.0, 21.0), y.clamp(7.0, 21.0));
+            let picture = from(nx, ny) <= 6.0;
+            return picture.then_some(if state == TrayState::Offline {
+                DIM
+            } else {
+                PICTURE
+            });
+        }
+        if badge > 8.0 {
+            return None;
+        }
+        match state {
+            TrayState::Live if badge < 3.0 && colour => Some(CORE),
+            TrayState::Live => Some(LIVE),
+            TrayState::Quiet => (badge > 5.0).then_some(PICTURE),
+            TrayState::Private => ((y - 23.0).abs() > 1.5 || badge > 6.0).then_some(PICTURE),
+            TrayState::Offline => None,
         }
     };
-    let ground = tile.then_some(TILE);
-    let frame = |fill: &mut dyn FnMut(usize, usize, usize, usize, Option<Ink>), x, y, size, ink| {
-        fill(x, y, x + size, y + size, Some(ink));
-        fill(x + 4, y + 4, x + size - 4, y + size - 4, ground);
-    };
-    if tile {
-        fill(0, 0, N, N, Some(TILE));
-        for (x, y) in [(0, 0), (N - 2, 0), (0, N - 2), (N - 2, N - 2)] {
-            fill(x, y, x + 2, y + 2, None);
+    let mut px = Vec::with_capacity(N * N * 4);
+    for i in 0..N * N {
+        let (mut sum, mut hits) = ([0.0; 3], 0.0);
+        for s in 0..S * S {
+            let at = |pixel: usize, part: usize| pixel as f32 + (part as f32 + 0.5) / S as f32;
+            if let Some(c) = ink(at(i % N, s % S), at(i / N, s / S)) {
+                hits += 1.0;
+                for (all, one) in sum.iter_mut().zip(c) {
+                    *all += one;
+                }
+            }
         }
+        let share = f32::max(hits, 1.0);
+        px.extend(sum.map(|c| (c / share) as u8));
+        px.push((hits / (S * S) as f32 * 255.0) as u8);
     }
-    let offline = state == TrayState::Offline;
-    if offline {
-        frame(&mut fill, 8, 8, 16, DIM);
-    } else {
-        frame(&mut fill, 4, 4, 18, PAPER);
-        // A gap keeps the front part apart from the frame behind it.
-        fill(10, 10, 30, 30, ground);
-    }
-    match state {
-        TrayState::Live => fill(12, 12, 28, 28, Some(LIVE)),
-        TrayState::Quiet => frame(&mut fill, 12, 12, 16, PAPER),
-        TrayState::Private => fill(12, 18, 28, 24, Some(PAPER)),
-        TrayState::Offline => {}
-    }
-    (px.concat(), N as u32, N as u32)
+    (px, N as u32, N as u32)
 }
 
 #[cfg(test)]

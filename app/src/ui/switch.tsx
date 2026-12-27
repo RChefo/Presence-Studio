@@ -7,13 +7,13 @@ export function Switch(props: Base.Root.Props) {
     <Base.Root
       {...props}
       className={cn(
-        "group relative h-6 w-9 shrink-0 rounded-md disabled:opacity-50 data-disabled:opacity-50",
-        "before:absolute before:inset-x-0 before:inset-y-[3px] before:rounded-md before:bg-well before:shadow-[inset_0_0_0_1px_var(--edge)]",
-        "hover:before:shadow-[inset_0_0_0_1px_var(--ink)] data-checked:before:bg-ink data-checked:before:shadow-none",
+        "group relative h-6 w-10 shrink-0 rounded-full data-disabled:opacity-60",
+        "before:absolute before:inset-x-0 before:inset-y-[1px] before:rounded-full before:bg-well before:shadow-[inset_0_0_0_1px_var(--edge)]",
+        "hover:before:shadow-[inset_0_0_0_1px_var(--ink)] data-checked:before:bg-act data-checked:before:shadow-none",
         props.className as string,
       )}
     >
-      <Base.Thumb className="absolute inset-y-1.5 start-[3px] w-3.5 rounded-sm bg-edge transition-transform ease-out data-checked:translate-x-4 data-checked:bg-glass rtl:data-checked:-translate-x-4" />
+      <Base.Thumb className="absolute inset-y-1 start-[3px] w-4 rounded-full bg-ink-2 transition-transform duration-150 ease-out data-checked:translate-x-[18px] data-checked:bg-act-ink rtl:data-checked:-translate-x-[18px]" />
     </Base.Root>
   );
 }

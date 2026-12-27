@@ -7,24 +7,43 @@ import { t } from "@/i18n";
 import { announce } from "@/lib/announce";
 import { heading, keepFocus, neighbour, row } from "@/lib/focus";
 import { attempt, fail, say, sayUndo } from "@/ui/toast";
+import { settle } from "@/lib/motion";
+import { prepareSignal } from "./feedback";
 import { liveStatus } from "./live";
+import { uploadDraft } from "./uploads";
 
 const hide = (on: boolean) => call("setPrivate", { on, minutes: null });
+
+/** What the main button does: upload new pictures, save, and show the profile or update it. */
+export async function apply(id: string) {
+  const { private: hidden } = get().state;
+  if (!(await uploadDraft(id))) return;
+  // An upload can outlast an automatic switch, or somebody who starts private mode meanwhile.
+  const { state } = get();
+  // Saving an active profile already updates Discord. That keeps its timer and hold.
+  if (state.profile === id && state.rendered && !state.private && !state.paused) await saveDraft(id);
+  else await goLive(id, null, hidden);
+}
 
 /**
  * Save the draft if there is one, then show the profile. Private mode hides it all the same, so
  * either that ends as well, or the user is told.
  */
 export async function goLive(id: string, hold: ManualHold | null = null, leavePrivate = false) {
+  const draft = () => !!get().library.drafts[id] || isDirty(id);
+  if (draft() && !(await uploadDraft(id))) return;
+  const cancel = prepareSignal(id);
   const ok = await attempt(async () => {
-    if (get().library.drafts[id] || isDirty(id)) await save(id);
+    if (draft()) await save(id);
     await call("activate", { id, hold });
     if (leavePrivate) await hide(false);
   }, t.studio.goLiveFailed);
   const name = get().library.profiles.find((p) => p.id === id)?.name;
-  if (!ok || name === undefined) return;
-  if (get().state.private && !leavePrivate)
+  if (!ok || name === undefined) return cancel();
+  if (get().state.private && !leavePrivate) {
+    cancel();
     return say(t.studio.stillPrivate(name), { action: { label: t.studio.endPrivate, run: () => void attempt(() => hide(false)) } });
+  }
   // Discord answers within a moment, if it is there at all.
   const status = () => (get().state.profile === id ? liveStatus(get().state) : null);
   await settled(() => ![null, "sending"].includes(status()), 3000);
@@ -34,7 +53,17 @@ export async function goLive(id: string, hold: ManualHold | null = null, leavePr
   if (result === "sending") void settled(() => status() !== "sending", 30_000).then(() => status() === "live" && announce(t.studio.outcome.live(name)));
 }
 
-export const saveDraft = (id: string) => attempt(() => save(id), t.studio.saveFailed);
+export async function saveDraft(id: string) {
+  if (!(await uploadDraft(id))) return false;
+  const { state } = get();
+  const updating = state.profile === id && state.rendered && !state.private && !state.paused;
+  const cancel = updating ? prepareSignal(id) : undefined;
+  const note = document.querySelector(".cut-note");
+  const ok = await attempt(() => save(id), t.studio.saveFailed);
+  if (!ok) cancel?.();
+  else if (note?.isConnected) settle(note);
+  return ok;
+}
 
 export async function createProfile(profile: Omit<Profile, "id" | "createdMs" | "updatedMs" | "usedMs">) {
   try {

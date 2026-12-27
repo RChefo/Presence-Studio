@@ -1,4 +1,7 @@
-use presence_core::{Rendered, StatusDisplay, activity::RenderedImage};
+use presence_core::{
+    Rendered, StatusDisplay,
+    activity::{LOCAL_PICTURE, RenderedImage},
+};
 use serde_json::{Map, Value, json};
 
 /// The `activity` object for `SET_ACTIVITY`. Empty fields are left out: Discord refuses `null`
@@ -44,7 +47,7 @@ pub fn activity(a: &Rendered, party_id: &str) -> Value {
     }
     let mut assets = Map::new();
     let mut image = |size: &str, image: &Option<RenderedImage>| {
-        if let Some(i) = image {
+        if let Some(i) = image.as_ref().filter(|i| !i.src.starts_with(LOCAL_PICTURE)) {
             assets.insert(format!("{size}_image"), i.src.as_str().into());
             i.text
                 .iter()
@@ -92,6 +95,26 @@ mod tests {
     #[test]
     fn empty_fields_are_left_out() {
         assert_eq!(activity(&Rendered::default(), "p"), json!({ "type": 0 }));
+    }
+
+    #[test]
+    fn a_picture_that_is_only_on_this_computer_is_not_sent() {
+        let image = |src: &str| {
+            Some(RenderedImage {
+                src: src.into(),
+                text: Some("Mine".into()),
+                url: None,
+            })
+        };
+        let a = Rendered {
+            large: image("https://e.com/a.png"),
+            small: image("local:0a1b"),
+            ..Default::default()
+        };
+        assert_eq!(
+            activity(&a, "p"),
+            json!({ "type": 0, "assets": { "large_image": "https://e.com/a.png", "large_text": "Mine" } })
+        );
     }
 
     #[test]

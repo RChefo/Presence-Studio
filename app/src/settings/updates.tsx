@@ -1,4 +1,4 @@
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { useModel } from "@/engine/store";
 import { t } from "@/i18n";
 import { Button } from "@/ui/button";
@@ -9,7 +9,8 @@ import { SwitchRow } from "@/ui/switch";
 import { Changelog } from "@/updates/changelog";
 import { UpdateProgress } from "@/updates/notice";
 import { check, install, isWorking, setStep, useStep, useSupported } from "@/updates/state";
-import { change } from "./index";
+import { openLink } from "@/lib/native";
+import { change, REPOSITORY } from "./index";
 
 export function Updates() {
   const updates = useModel((m) => m.settings.updates);
@@ -23,17 +24,29 @@ export function Updates() {
   const locked = !supported || checking || working;
   const u = t.settings.updates;
 
+  if (supported === false) {
+    return (
+      <Group>
+        <SettingRow label={u.current(version)} hint={u.unsupported}>
+          <Button className="h-9" onClick={() => openLink(`${REPOSITORY}/releases`)}>
+            {t.workshop.releases}<ArrowSquareOutIcon />
+          </Button>
+        </SettingRow>
+      </Group>
+    );
+  }
+
   return (
     <>
       <Group>
-        <SettingRow label={u.current(version)} hint={supported === false ? u.unsupported : undefined}>
+        <SettingRow label={u.current(version)}>
           <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1.5 tight:justify-start">
             <div role="status" className="max-w-[30ch] text-sm text-ink-2 empty:sr-only">
               {step.type === "newest" && <p>{u.upToDate}</p>}
               {step.type === "checkFailed" && <Problem>{u.checkFailed}</Problem>}
               {step.type === "idle" && update && <span className="sr-only">{u.available(update.version)}</span>}
             </div>
-            <Button aria-label={u.check} busy={checking} disabled={!supported || working} onClick={check}>
+            <Button variant={update ? "normal" : "primary"} aria-label={u.check} busy={checking} disabled={!supported || working} onClick={check}>
               {u.check}
             </Button>
           </div>
@@ -64,11 +77,11 @@ export function Updates() {
         </SettingRow>
       </Group>
       {(update || working || failed) && (
-        <section className="grid min-w-0 gap-4 bg-panel p-4 wrap-anywhere tight:p-3">
+        <section className="grid min-w-0 gap-4 border-s-4 border-act bg-panel p-5 wrap-anywhere tight:p-3">
           <div className="flex flex-wrap items-center gap-3">
             {update && (
               <div className="me-auto">
-                <h2 className="wide text-lg font-bold">{u.updateTitle}</h2>
+                <h2 className="wide text-xl font-bold">{u.updateTitle}</h2>
                 <p className="nums mt-1 flex flex-wrap items-center gap-x-4 text-sm text-ink-2">
                   <span className="sr-only">{u.fromTo(version, update.version)}</span>
                   <span aria-hidden className="flex min-w-0 items-center gap-2">

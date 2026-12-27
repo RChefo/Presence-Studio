@@ -36,7 +36,7 @@ export const newRule = (): Rule => ({
   enabled: true,
   trigger: null,
   join: "all",
-  conditions: [{ type: "appActive", app: "" }],
+  conditions: [{ type: "appRunning", app: "" }],
   action: { type: "activate", profile: "" },
   delayS: 0,
   cooldownS: 0,
@@ -72,25 +72,35 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
   const [open, setOpen] = useState(true);
   const [r, setR] = useState(rule);
   const [test, setTest] = useState<RuleTest | null>(null);
+  const [testError, setTestError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const state = useModel((m) => m.state);
   const detection = useModel((m) => m.settings.detection.enabled);
   const edit = (change: Partial<Rule>) => setR({ ...r, ...change });
 
+  const rows: (Condition | Trigger)[] = [...(r.trigger ? [r.trigger] : []), ...r.conditions];
+  const missingApp = rows.some((row) => "app" in row && !row.app);
+  const missingProfile = r.action.type === "activate" && !r.action.profile;
+  const shortRotation = r.action.type === "rotate" && r.action.profiles.length < 2;
+  const incomplete = rows.some(empty) || missingProfile || shortRotation;
+  const prompt = missingApp && missingProfile ? t.workshop.testHint : rows.map(empty).find(Boolean)
+    ?? (shortRotation ? t.automations.problems.rotationTooShort : missingProfile ? t.automations.pickProfile : t.workshop.incomplete);
+
   // Answers "would this apply right now?" while the rule is being written.
   useEffect(() => {
     let on = true;
-    const ask = () => call("testRule", { rule: { ...r, enabled: true } }).then((x) => on && setTest(x), () => {});
-    ask();
-    const timer = setInterval(ask, 5_000);
-    return () => {
-      on = false;
-      clearInterval(timer);
-    };
-  }, [r, state]);
+    setTestError(false);
+    setTest(null);
+    if (incomplete) return;
+    void call("testRule", { rule: { ...r, enabled: true } }).then(
+      (x) => { if (on) setTest(x); },
+      () => { if (on) setTestError(true); },
+    );
+    return () => { on = false; };
+  }, [r, state, retry, incomplete]);
 
-  const rows: (Condition | Trigger)[] = [...(r.trigger ? [r.trigger] : []), ...r.conditions];
   const put = (at: number, next: Condition | Trigger | null) => {
     const list = next ? rows.map((x, i) => (i === at ? next : x)) : rows.filter((_, i) => i !== at);
     split(list);
@@ -104,7 +114,7 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
 
   const save = async () => {
     setTried(true);
-    if (test?.problem || rows.some(empty)) return focusSoon("[role=dialog] [data-invalid], [role=dialog] [aria-invalid=true]");
+    if (!test || test.problem || incomplete) return focusSoon("[role=dialog] [data-invalid], [role=dialog] [aria-invalid=true]");
     setBusy(true);
     const { rules } = get().library;
     const ok = await setRules(r.id ? rules.map((x) => (x.id === r.id ? r : x)) : [...rules, r]);
@@ -121,27 +131,29 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
       onClose={() => setOpen(false)}
       onClosed={onClosed}
       dirty={JSON.stringify(r) !== JSON.stringify(rule)}
-      title={rule.id ? t.automations.editRule : t.automations.newRule}
+      title={rule.id ? t.workshop.editSwitch : t.workshop.newSwitch}
       className="max-w-2xl"
       footer={
         <>
-          <span role="status" className="me-auto flex min-w-0 items-center gap-1.5 text-sm">
+          <div role="status" className="me-auto flex min-w-0 items-center gap-1.5 text-sm">
             {tried && problem ? (
               <Problem>{problem}</Problem>
-            ) : (
-              !problem &&
-              test && (
+            ) : incomplete ? prompt : testError ? (
+              <Button variant="quiet" onClick={() => setRetry((n) => n + 1)}>{t.workshop.testFailed} {t.common.retry}</Button>
+            ) : !test ? t.workshop.testing : (
+              problem ?? (
                 <>
                   {test.matches ? <CheckCircleIcon weight="fill" className="size-4" /> : <CircleIcon className="size-4 text-ink-2" />}
                   {test.matches ? t.automations.testYes : t.automations.testNo}
                 </>
               )
             )}
-          </span>
+          </div>
+          <Button variant="quiet" disabled={incomplete || !test || !!problem} onClick={() => setRetry((n) => n + 1)}>{t.workshop.retest}</Button>
           <Button variant="quiet" onClick={() => setOpen(false)}>
             {t.common.cancel}
           </Button>
-          <Button variant="primary" busy={busy} onClick={save}>
+          <Button variant="primary" busy={busy} disabled={shortRotation || (!incomplete && !test)} onClick={save}>
             {t.common.save}
           </Button>
         </>
@@ -151,9 +163,9 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
         <div className="grid gap-[3px]">
           {rows.map((c, i) => {
             const at = i - (r.trigger ? 1 : 0);
-            const yes = at >= 0 ? test?.conditions[at] : undefined;
+            const yes = !incomplete && !problem && at >= 0 ? test?.conditions[at] : undefined;
             return (
-              <div key={i} data-condition="" className="flex min-h-11 items-start gap-2 bg-room py-2 ps-2 pe-1.5 tight:flex-wrap">
+              <div key={i} data-condition="" className="flex min-h-11 items-center gap-2 rounded-md bg-room p-3 tight:flex-wrap">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 tight:basis-full">
                   <Select
                     label={t.automations.when}
@@ -166,7 +178,7 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
                 <span className="flex h-7 items-center gap-1 text-xs whitespace-nowrap text-ink-2">
                   {isTrigger(c.type) ? t.automations.once : yes !== undefined && (yes ? t.automations.trueNow : t.automations.falseNow)}
                   <IconButton
-                    label={t.automations.removeCondition}
+                    label={t.workshop.removeWhen}
                     onClick={() => {
                       put(i, null);
                       focusSoon(() => document.querySelectorAll("[data-condition]")[Math.min(i, rows.length - 2)]?.querySelector("button") ?? document.getElementById("add-condition"));
@@ -185,7 +197,7 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
             trigger={
               <Button id="add-condition" variant="quiet" className="-ms-2">
                 <PlusIcon />
-                {t.automations.addCondition}
+                {t.workshop.also}
               </Button>
             }
             entries={[
@@ -218,7 +230,8 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
       <Part title={t.automations.then}>
         <ActionEditor action={r.action} missing={tried && r.action.type === "activate" && !r.action.profile ? (t.automations.problems.noProfile ?? null) : null} onChange={(action) => edit({ action })} />
       </Part>
-      <Part title={t.automations.timing}>
+      <details className="mb-4">
+        <summary className="mb-2 cursor-pointer text-md font-semibold">{t.automations.timing}</summary>
         <div className="grid grid-cols-2 gap-x-6 gap-y-3 tight:grid-cols-1">
           <span className="grid gap-1 text-sm font-medium text-ink-2">
             {t.automations.delay}
@@ -229,7 +242,7 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
             <NumberInput label={t.automations.cooldown} value={r.cooldownS} max={86_400} unit={t.common.secondsUnit} onChange={(cooldownS) => edit({ cooldownS })} />
           </span>
         </div>
-      </Part>
+      </details>
       <Part title={t.automations.ruleName}>
         <Input aria-label={t.automations.ruleName} dir="auto" maxLength={64} placeholder={t.automations.ruleNamePlaceholder} value={r.name} onChange={(e) => edit({ name: e.target.value })} />
       </Part>
@@ -239,7 +252,7 @@ export function RuleDialog({ rule, onClosed }: { rule: Rule; onClosed: () => voi
 
 const Part = ({ title, children }: { title: string; children: ReactNode }) => (
   <section className="mb-5 last:mb-0">
-    <h3 className="wide mb-1.5 text-sm font-bold">{title}</h3>
+    <h3 className="wide mb-2 text-lg font-bold">{title}</h3>
     {children}
   </section>
 );
@@ -333,7 +346,7 @@ function Time({ label, value, onChange }: { label: string; value: number; onChan
 
 function Days({ value, onChange }: { value: number; onChange: (days: number) => void }) {
   return (
-    <span role="group" aria-label={t.automations.days} className="flex gap-0.5">
+    <span role="group" aria-label={t.automations.days} className="flex flex-wrap gap-0.5">
       {t.automations.dayNames.map((name, i) => {
         const on = (value & (1 << i)) !== 0;
         return (
@@ -344,7 +357,7 @@ function Days({ value, onChange }: { value: number; onChange: (days: number) => 
             title={t.automations.dayLong[i]}
             // At least one day stays on.
             onClick={() => onChange(value ^ (1 << i) || value)}
-            className="h-7 rounded-sm bg-well px-1 text-xs font-medium text-ink-2 hover:text-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-glass"
+            className="min-h-8 min-w-8 rounded-full bg-well px-1 text-xs font-medium text-ink-2 hover:text-ink aria-pressed:bg-ink aria-pressed:font-semibold aria-pressed:text-glass"
           >
             {name}
           </button>
@@ -363,7 +376,7 @@ function ActionEditor({ action, missing, onChange }: { action: Action; missing: 
     else onChange({ type });
   };
   return (
-    <div className="flex flex-wrap items-center gap-2 bg-room p-2">
+    <div className="flex flex-wrap items-center gap-2 rounded-md bg-room p-3">
       <Select label={t.automations.then} value={action.type} onChange={start} options={ACTIONS.map((value) => ({ value, label: t.automations.action[value] }))} />
       {action.type === "activate" && (
         <>
