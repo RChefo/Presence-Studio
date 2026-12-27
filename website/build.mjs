@@ -9,17 +9,18 @@ const here = import.meta.dirname;
 const root = resolve(here, "..");
 const out = join(here, "dist");
 const repo = "https://github.com/RChefo/Presence-Studio";
+const site = "https://rchefo.github.io/Presence-Studio";
 const read = (f) => readFileSync(join(root, f), "utf8");
 
 const sections = {
   "Using it": { guide: ["docs/GUIDE.md", "Guide"], templates: ["docs/TEMPLATES.md", "Templates"], privacy: ["PRIVACY.md", "Privacy"] },
-  "How it works": { architecture: ["docs/ARCHITECTURE.md", "Architecture"], performance: ["docs/PERFORMANCE.md", "Performance"], benchmarks: ["docs/BENCHMARKS.md", "Benchmarks"], protocol: ["docs/PROTOCOL.md", "Protocol"] },
+  "How it works": { architecture: ["docs/ARCHITECTURE.md", "Architecture"], systems: ["docs/SYSTEMS.md", "What works where"], performance: ["docs/PERFORMANCE.md", "Performance"], benchmarks: ["docs/BENCHMARKS.md", "Benchmarks"], protocol: ["docs/PROTOCOL.md", "Protocol"] },
   Project: { contributing: ["CONTRIBUTING.md", "Contributing"], security: ["SECURITY.md", "Security"], roadmap: ["ROADMAP.md", "Roadmap"], changelog: ["CHANGELOG.md", "Changes"] },
 };
 const pages = Object.assign({}, ...Object.values(sections));
 const byFile = Object.fromEntries(Object.entries(pages).map(([slug, [file]]) => [file, slug]));
 
-const mark = `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M2 2h9v2H4v5h1v2H2z M9 4h2v1H9z"/><path fill="#ffa31a" d="M6 6h8v8H6z"/></svg>`;
+const mark = `<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#ff6541" d="M56 8h112q48 0 48 48v49a83 83 0 0 0-111 111H56Q8 216 8 168V56Q8 8 56 8Z"/><circle cx="186" cy="186" r="62" fill="#ffcf54"/><circle cx="186" cy="186" r="24" fill="#352040"/></svg>`;
 const shell = (title, description, current, body) => `<!doctype html>
 <html lang="en">
 <head>
@@ -27,9 +28,9 @@ const shell = (title, description, current, body) => `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
 <meta name="description" content="${description}">
-<meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="images/hero.png">
+<meta property="og:title" content="${title}"><meta property="og:description" content="${description}"><meta property="og:image" content="${site}/images/social.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.png">
-<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -39,7 +40,7 @@ const shell = (title, description, current, body) => `<!doctype html>
 <nav aria-label="Main">${[["guide", "Guide"], ["privacy", "Privacy"], ["performance", "Performance"]].map(([s, t]) => `<a href="${s}.html"${s === current ? ' aria-current="page"' : ""}>${t}</a>`).join("")}<a href="${repo}">GitHub</a></nav>
 </div></header>
 ${body}
-<footer><div class="in"><p>Not affiliated with, endorsed by or sponsored by Discord Inc.<br>MIT or Apache 2.0. This page sets no cookies and loads nothing from others.</p>
+<footer><div class="in"><p>Not affiliated with, endorsed by or sponsored by Discord Inc.<br>Made by RChefo. MIT or Apache 2.0. This page sets no cookies and loads nothing from others.</p>
 <nav aria-label="Footer"><a href="guide.html">Documentation</a><a href="${repo}/issues">Report a problem</a><a href="${repo}">Source code</a></nav></div></footer>
 </body>
 </html>
@@ -84,7 +85,7 @@ function render(file) {
 
 mkdirSync(join(out, "art"), { recursive: true });
 for (const f of ["style.css", "demo.js"]) copyFileSync(join(here, f), join(out, f));
-copyFileSync(join(root, "app/src/assets/fonts/archivo.woff2"), join(out, "archivo.woff2"));
+copyFileSync(join(root, "app/src/assets/fonts/bricolage.woff2"), join(out, "bricolage.woff2"));
 copyFileSync(join(root, "app/src-tauri/icons/128x128.png"), join(out, "icon.png"));
 cpSync(join(root, "docs/images"), join(out, "images"), { recursive: true });
 const art = readdirSync(join(root, "art")).filter((f) => f.endsWith(".png") && f !== "presence-studio.png");
@@ -92,7 +93,8 @@ for (const f of art) copyFileSync(join(root, "art", f), join(out, "art", f));
 
 const home = readFileSync(join(here, "index.html"), "utf8")
   .replaceAll("{{repo}}", repo)
-  .replace("{{art}}", art.map((f) => `<img src="art/${f}" alt="" width="150" height="150" loading="lazy">`).join(""));
+  .replaceAll("{{download}}", `${repo}/releases/download/v{{version}}`)
+  .replaceAll("{{version}}", JSON.parse(read("app/package.json")).version);
 writeFileSync(join(out, "index.html"), shell("Presence Studio", "Decide what your Discord profile says you are doing. A free desktop app.", "index", home));
 
 for (const [slug, [file, title]] of Object.entries(pages)) {
@@ -104,7 +106,7 @@ for (const [slug, [file, title]] of Object.entries(pages)) {
 console.log(`website: ${Object.keys(pages).length + 1} pages in ${out}`);
 
 if (process.argv.includes("--serve")) {
-  const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".gif": "image/gif", ".woff2": "font/woff2" };
+  const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".png": "image/png", ".webp": "image/webp", ".gif": "image/gif", ".woff2": "font/woff2" };
   createServer((q, a) => {
     const file = join(out, decodeURIComponent(new URL(q.url, "http://x").pathname).replace(/\/$/, "/index.html"));
     try {

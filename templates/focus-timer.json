@@ -12,6 +12,7 @@
   ],
   "icon": "graduation",
   "activity": {
+    "name": "Focus",
     "details": "In a focus session",
     "state": "Free when the timer ends",
     "large": {

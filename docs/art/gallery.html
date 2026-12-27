@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From the Coding template to saved profiles</title>
+  <!-- Capture at 1080 × 576 or 420 × 916 with &phone=1, both at 2x. Coordinates refer to the 1080 × 720 Studio viewport. -->
+  <script>
+    document.documentElement.dataset.theme =
+      new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+    document.documentElement.classList.toggle("phone", new URLSearchParams(location.search).get("phone") === "1");
+  </script>
+  <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("../../app/src/assets/fonts/bricolage.woff2") format("woff2");
+      font-weight: 200 800;
+      font-display: block;
+    }
+    body {
+      margin: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      font: 750 3.52vw/1.15 "Bricolage Grotesque", system-ui, sans-serif;
+      letter-spacing: -.036em;
+    }
+    figure {
+      margin: 0;
+      inline-size: 100%;
+      position: relative;
+      aspect-ratio: 540 / 576;
+      background: #fff8ed;
+      color: #2a2032;
+    }
+    [data-theme="dark"] .templates, [data-theme="light"] .profiles {
+      background: #26213e;
+      color: #fff8ed;
+    }
+    figcaption { padding: 3.18vw 5vw 0; }
+    .crop {
+      position: absolute;
+      inset-inline: 10%;
+      inset-block-start: 16.666667%;
+      aspect-ratio: 1;
+      overflow: hidden;
+    }
+    .phone body { grid-template-columns: 1fr; font-size: 6.6vw; }
+    .phone figure { aspect-ratio: 420 / 458; }
+    .phone figcaption { padding: 4.6vw 5.7vw 0; }
+    .phone .crop { inset-inline: 5.714286%; inset-block-start: 13.5%; }
+    img {
+      position: absolute;
+      display: block;
+      max-inline-size: none;
+      block-size: auto;
+    }
+    /* Selected Coding preview and its description, starting at (610, 154). */
+    .templates img {
+      inline-size: 250%;
+      inset-inline-start: calc(-610 / 432 * 100%);
+      inset-block-start: calc(-154 / 432 * 100%);
+    }
+    /* First six illustrated rows, one pixel inside the colour field at (39, 204). */
+    .profiles img {
+      inline-size: calc(1080 / 369 * 100%);
+      inset-inline-start: calc(-40 / 369 * 100%);
+      inset-block-start: calc(-205 / 369 * 100%);
+    }
+  </style>
+</head>
+<body>
+  <figure class="templates">
+    <figcaption>Templates</figcaption>
+    <div class="crop">
+      <img id="templates" width="2160" height="1440" alt="The selected Coding template with its activity preview.">
+    </div>
+  </figure>
+  <figure class="profiles">
+    <figcaption>Profiles</figcaption>
+    <div class="crop">
+      <img id="profiles" width="2160" height="1440" alt="Coding, Designing, Studying, Gaming, Music and Streaming in the profiles list.">
+    </div>
+  </figure>
+  <script>
+    const theme = document.documentElement.dataset.theme;
+    const other = theme === "dark" ? "light" : "dark";
+    document.getElementById("templates").src = "../images/templates-" + theme + ".webp";
+    document.getElementById("profiles").src = "../images/profiles-" + other + ".webp";
+  </script>
+</body>
+</html>

@@ -7,6 +7,7 @@ node app/dev/package.mjs                                  # the programs as they
 cargo build -p presence-discord --example mock            # stand-in for Discord
 python bench/engine.py                                    # background part, seven states, about a minute
 python bench/window.py                                    # the window, about a minute
+python bench/minimised.py target/dist 120                 # the window while it is minimised, over two minutes
 node app/dev/frames.mjs                                   # how smoothly the window draws, 30 seconds
 python bench/soak.py 130                                  # stability, 130 minutes
 ```
@@ -45,7 +46,7 @@ One computer, one Windows version. "Cold" means a new process, not a computer th
 
 ## Installer
 
-`bench/install/wine.sh` installs, upgrades and removes the Windows installer in a container without network and checks files, registry and processes. `linux-build.sh` and `linux-run.sh` beside it build and try the Linux packages.
+`bench/install/wine.sh` installs, upgrades and removes the Windows installer in a container without network and checks files, registry and processes. `wine-preview.sh` does the same for the preview of an unreleased build, beside an installed release that has to stay as it is. `linux-build.sh` and `linux-run.sh` beside it build and try the Linux packages.
 
 ## Updates
 

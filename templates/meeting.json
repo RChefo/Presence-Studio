@@ -11,6 +11,7 @@
   ],
   "icon": "coffee",
   "activity": {
+    "name": "In a meeting",
     "details": "In a meeting",
     "state": "Please do not disturb",
     "large": {

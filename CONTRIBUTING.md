@@ -19,6 +19,8 @@ cd app
 pnpm dev
 ```
 
+A build from source has no Discord application in it, because Discord's terms do not allow one in open code. The app then asks for yours. To build one in, put its Application ID into a file `.discord-app` in the project folder (Git ignores it) or into `PRESENCE_STUDIO_APP_ID`.
+
 The page at the printed address talks to a real engine with its own data folder. It uses the real Discord if that is open. To stay away from it, build the stand-in and point the engine to it:
 
 ```

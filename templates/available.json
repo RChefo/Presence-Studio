@@ -11,6 +11,7 @@
   ],
   "icon": "heart",
   "activity": {
+    "name": "Free to talk",
     "details": "Around and free to talk",
     "state": "{weekday}, {time}",
     "large": {

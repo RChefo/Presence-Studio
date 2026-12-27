@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Automatic switches</title>
+  <!-- Capture at 1032 × 360, 2x: the heading and three rules, from (24, 64) in the 1080 × 720 window. -->
+  <style>
+    body { margin: 0; }
+    main { position: relative; inline-size: 1032px; block-size: 360px; overflow: hidden; }
+    img { position: absolute; left: -24px; top: -64px; inline-size: 1080px; block-size: 720px; }
+  </style>
+</head>
+<body>
+  <main><img alt="Three automatic switches written as sentences."></main>
+  <script>
+    const theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+    document.querySelector("img").src = `../images/automatic-${theme}.webp`;
+  </script>
+</body>
+</html>

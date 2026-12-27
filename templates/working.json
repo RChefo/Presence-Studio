@@ -12,6 +12,7 @@
   ],
   "icon": "working",
   "activity": {
+    "name": "Working",
     "details": "At work",
     "state": "Replies may take a while",
     "large": {

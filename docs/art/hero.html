@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Presence Studio · Design your Discord activity</title>
+  <!-- Capture at 1600 × 1056 or 600 × 540 with &phone=1, both at 2x. -->
+  <script>
+    const params = new URLSearchParams(location.search);
+    const theme = params.get("theme") === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle("phone", params.get("phone") === "1");
+  </script>
+  <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("../../app/src/assets/fonts/bricolage.woff2") format("woff2");
+      font-weight: 200 800;
+      font-display: block;
+    }
+    :root {
+      --paper: #fff8ed;
+      --ink: #2a2032;
+      --ridge: #a7dfca;
+      --edge: #49263838;
+      --shadow: #35182d52;
+    }
+    [data-theme="dark"] {
+      --paper: #201b34;
+      --ink: #fff8ed;
+      --ridge: #1a5357;
+      --edge: #fff8ed40;
+      --shadow: #0c071da6;
+    }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    }
+    main {
+      position: relative;
+      isolation: isolate;
+      aspect-ratio: 1600 / 1056;
+      overflow: hidden;
+      text-align: center;
+    }
+    .peaks {
+      position: absolute;
+      z-index: -1;
+      inset-inline-start: 0;
+      inset-block-end: 0;
+      inline-size: 100%;
+    }
+    h1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .19em;
+      margin: 0;
+      padding-block-start: 2vw;
+      font-size: 7.65vw;
+      font-weight: 800;
+      letter-spacing: -.018em;
+      word-spacing: .045em;
+      line-height: 1.04;
+    }
+    .mark { inline-size: .87em; }
+    p {
+      margin: .48vw 0 0;
+      font-size: 3.4vw;
+      font-weight: 540;
+      line-height: 1.1;
+      letter-spacing: -.012em;
+    }
+    img {
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 2.75vw;
+      margin-inline: auto;
+      inline-size: 70.5%;
+      block-size: auto;
+      border-radius: 1.15vw;
+      box-shadow: 0 0 0 .1vw var(--edge), 0 1.4vw 2.6vw -.45vw var(--shadow);
+    }
+    .phone main { aspect-ratio: 10 / 9; }
+    .phone h1 { padding-block-start: 3.8vw; font-size: 9.9vw; }
+    .phone p { margin-block-start: 1vw; font-size: 5.4vw; }
+    .phone img { inline-size: 91%; inset-block-end: 5vw; border-radius: 1.65vw; }
+    .phone .peaks { block-size: 81%; }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- The Coding landscape frames the Designing profile. -->
+    <svg class="peaks" viewBox="0 0 1600 1056" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#ff7650" d="M1396 122h112v168h-112z"/>
+      <path fill="var(--ridge)" d="m0 403 82-114 270 357 496-320 371 164 168-233 162 230 51-75v744H0z"/>
+      <path fill="#206e68" d="m0 552 165-230 336 498 593-258 176-264 330 436v322H0z"/>
+      <path fill="#0d3c40" d="m0 734 364-183 430 363 461-286 241-291 104 156v563H0z"/>
+      <path fill="#faebc3" d="M-170 1056 63 688l269 368zm1220 0 365-543 369 543z"/>
+      <path fill="#72d3b6" d="M42 1056 356 612l322 444zm1012 0 462-642 456 642z"/>
+      <path fill="#0d3c40" d="m174 1056 182-255 186 255h-89l-97-132-96 132zm1029 0 313-442 328 442h-149l-179-244-175 244z"/>
+      <path fill="#206e68" d="m575 1056 207-272 209 272zm831 0 110-154 120 154z"/>
+      <path fill="var(--ink)" d="m108 167 32 7 29-16-27 32zm67-40 19 4 18-10-17 20z"/>
+    </svg>
+    <h1>
+      <svg class="mark" viewBox="0 0 112 112" aria-hidden="true">
+        <rect x="2" y="2" width="93" height="93" rx="22" fill="#ff643d"/>
+        <circle cx="83" cy="83" r="37" fill="var(--paper)"/>
+        <circle cx="83" cy="83" r="27" fill="#ffcf42"/>
+        <circle cx="83" cy="83" r="10" fill="#292344"/>
+      </svg>
+      Presence Studio
+    </h1>
+    <p>Design your Discord activity.</p>
+    <img width="2160" height="1440" alt="The Designing profile with the Discord preview above the text, picture, timer and button controls.">
+  </main>
+  <script>
+    document.querySelector("img").src = "../images/studio-" + theme + ".webp";
+  </script>
+</body>
+</html>

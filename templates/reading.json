@@ -11,6 +11,7 @@
   "icon": "reading",
   "subject": "A good book",
   "activity": {
+    "name": "Reading",
     "details": "Reading {activity|a book}",
     "large": {
       "src": "art:reading"

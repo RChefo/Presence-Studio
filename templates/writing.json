@@ -12,6 +12,7 @@
   ],
   "icon": "ruler",
   "activity": {
+    "name": "Writing",
     "details": "Writing {activity|something}",
     "state": "One word after another",
     "large": {

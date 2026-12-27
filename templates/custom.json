@@ -12,6 +12,7 @@
   ],
   "icon": "custom",
   "activity": {
+    "name": "My day",
     "details": "What I do",
     "state": "Say hello",
     "large": {

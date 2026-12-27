@@ -11,6 +11,7 @@
   ],
   "icon": "microphone",
   "activity": {
+    "name": "Recording",
     "details": "Recording",
     "state": "Please do not call",
     "large": {

@@ -14,11 +14,11 @@
     "detection"
   ],
   "activity": {
-    "name": "{application|A game}",
-    "details": "Playing now",
+    "name": "{application|Moss & Ember}",
+    "details": "Exploring the old mill",
     "large": {
       "src": "art:gaming",
-      "text": "{application|A game}"
+      "text": "{application|Moss & Ember}"
     },
     "timer": {
       "type": "elapsed"

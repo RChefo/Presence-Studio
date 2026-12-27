@@ -2,6 +2,8 @@
 
 Measured on Windows 11 Pro (build 26200), Ryzen 7 5700X, 48 GB, on 26 December 2026, with the programs as they are shipped. How to repeat it: [BENCHMARKS.md](BENCHMARKS.md). Nothing here is estimated.
 
+The tables are for version 0.1.0. The redesigned app, which became version 0.2.0, is compared with it in a [section of its own](#the-redesign-against-010).
+
 ## Against the targets
 
 | Target | Measured | |
@@ -48,6 +50,40 @@ It waits for events: windows, power, session, Discord's pipe, the tray. Three th
 
 After opening and closing it 13 times, the background part had one thread less, one more handle, and 1.0 MB more private memory (0.5 MB in another run).
 
+## The redesign against 0.1.0
+
+Measured on 27 December 2026 on the same computer, both programs in turn, with a build of the redesign made before the release of 0.2.0. The numbers of the window are the middle of three rounds. Other programs used about a third of the processor during those, so the times are longer than in the tables above, and differences in opening time below about 0.2 s mean nothing.
+
+| | 0.1.0 | Redesign |
+|---|---|---|
+| Background, connected: working set | 12.6 MB | 12.6 MB |
+| Background, detection on | 14.0 MB | 14.0 MB |
+| Background, 2,000 profiles | 15.6 MB | 15.4 MB |
+| Background CPU, of one core | 0.001 to 0.005 % | 0.001 to 0.005 % |
+| Background start, middle of seven | 29 ms | 32 ms |
+| Background start with 2,000 profiles, one run | 46 ms | 63 ms |
+| First opening of the window | 0.81 s | 0.79 s |
+| Opening again, middle of three times 11 | 0.79 s | 0.74 s |
+| Opening with 2,000 profiles | 0.73 s | 0.94 s |
+| Closing | 0.36 s | 0.41 s |
+| Window, nothing moves: private working set | 92 MB | 98 MB |
+| Window, 2,000 profiles | 97 MB | 100 MB |
+| Window, nothing moves: CPU, of one core | 0.2 % | **1.1 %** |
+| Window, a timer runs | 0.7 % | 0.9 % |
+| Window, 2,000 profiles | 0.8 % | 1.1 % |
+| Window, minimised for two minutes, middle of 24 samples | 0.17 % | 0.23 % |
+| GPU, window open | 0 to 0.04 % | 0.04 to 0.08 % |
+| After closing | no WebView process left | no WebView process left |
+| Private memory of the background after 13 openings | 0.7 MB more | 0.8 MB more |
+| Program of the window | 5.68 MB | 5.89 MB |
+| Installer | 2.97 MB | 3.08 MB |
+
+An open window costs more now because its preview counts the seconds as Discord does, also for an activity without a timer of its own. It stops when the window is minimised or closed.
+
+Frames were measured at another time than those of 0.1.0, when the screen ran at 120 Hz instead of 180 Hz. A frame came every 8.3 ms, 99 % within 8.5 ms (16.7 ms while scrolling 2,000 profiles), the slowest after 18.1 ms. No task took longer than 50 ms. So both kept up with the screen, but the times can't be compared.
+
+The files are in `bench/results/0.1.0` (`…-again`) and `bench/results/redesign`.
+
 ## Looking for updates
 
 Measured in a Windows 11 test machine with a server beside it, so the time on the internet is not included. Middle of ten:
@@ -87,7 +123,7 @@ Two background parts ran side by side for 130 minutes on 26 December 2026, with 
 
 Memory did not grow: the trend is 0.013 MB an hour for the busy one and none for the calm one. Tests ran on the same computer during the first hour.
 
-The build before the update system had the same run with nearly the same numbers. There the calm one grew once, to 17 MB working set, around the time somebody opened its tray menu, and then stayed flat.
+The build before the update system had the same run with nearly the same numbers. There the calm one grew once, to 17 MB working set, around the time its tray menu was opened, and then stayed flat.
 
 ## Linux
 

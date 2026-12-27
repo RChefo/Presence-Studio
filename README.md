@@ -1,85 +1,208 @@
-<p align="center"><img src="docs/images/hero.png" alt="Presence Studio. Decide what your Discord profile says you are doing." width="100%"></p>
-
 <p align="center">
-  <a href="#install">Install</a> ·
-  <a href="#what-it-does">What it does</a> ·
-  <a href="docs/GUIDE.md">Guide</a> ·
-  <a href="PRIVACY.md">Privacy</a> ·
-  <a href="docs/PERFORMANCE.md">Performance</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/hero-phone-dark.webp">
+    <source media="(max-width: 600px)" srcset="docs/images/hero-phone-light.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
+    <img src="docs/images/hero-light.webp" width="100%" alt="Presence Studio. Design your Discord activity. The editor shows the Designing profile with its picture, text, timer and button.">
+  </picture>
 </p>
 
-Presence Studio is a desktop app for Discord Rich Presence. Write what your profile shows, see it before others do, and let your apps and rules switch it for you. It is free, open source, and needs no account.
+<p align="center">
+  <b>Edit your Discord Rich Presence with a free, open-source desktop app.</b>
+</p>
 
-> **Status:** in development, no release yet. See [what has been verified](#what-has-been-verified).
+<p align="center">
+  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_x64-setup.exe"><img src="docs/images/get-windows.svg" width="112" alt="Download for Windows, x64 installer"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_aarch64.dmg"><img src="docs/images/get-macos.svg" width="103" alt="Download for macOS, Apple silicon"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_amd64.AppImage"><img src="docs/images/get-linux.svg" width="111" alt="Download for Linux, x64 AppImage"></a>
+</p>
 
-![Changing one line in the draft and putting it live](docs/images/demo.gif)
+<p align="center">
+  <a href="https://github.com/RChefo/Presence-Studio/releases"><img height="18" alt="Latest release" src="https://img.shields.io/github/v/release/RChefo/Presence-Studio?label=release&amp;labelColor=302743&amp;color=ffcf62"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/actions/workflows/ci.yml"><img height="18" alt="CI status on main" src="https://img.shields.io/github/actions/workflow/status/RChefo/Presence-Studio/ci.yml?branch=main&amp;label=CI&amp;labelColor=302743"></a>
+  <a href="https://github.com/RChefo/Presence-Studio/releases"><img height="18" alt="Total downloads" src="https://img.shields.io/github/downloads/RChefo/Presence-Studio/total?labelColor=302743&amp;color=72d3b6"></a>
+  <a href="#contribute"><img height="18" alt="Licensed under MIT or Apache 2.0" src="https://img.shields.io/badge/MIT%20or%20Apache%202.0-ff7952"></a>
+</p>
 
-## What it does
+<p align="center">
+  <a href="#install">All downloads and installation</a> · <a href="docs/GUIDE.md">Guide</a> · <a href="#privacy">Privacy</a>
+</p>
 
-- **Draft and Live, side by side.** You edit on the left. Others see only what is on the right, and it changes when you say so.
-- **Everything Discord allows.** Playing, Listening, Watching and Competing, two images with hover texts and links, two buttons, party size, timers and countdowns. Limits are checked while you type.
-- **Profiles.** One for each thing you do, with shortcuts, favourites, categories, search, import and export.
-- **Your apps decide, if you want.** Link a profile to an app and it appears while you use it. Off until you switch it on.
-- **Automations.** "On weekdays from 9 to 17, while my editor is in front, show Coding." With delays, cooldowns, rotation, and a test that tells you why a rule would or would not run.
-- **Variables.** `{project}`, `{track}`, `{time}` and more, with a text of your choice for when there is no value.
-- **Templates** with original artwork, and a simple file format to [share your own](docs/TEMPLATES.md).
-- **Private mode, pause and quick switching** in the tray.
-- **Small in the background.** The part that runs all day is a native program without a browser inside. [Numbers](docs/PERFORMANCE.md).
+## From an app name to your project
 
-| | |
-|---|---|
-| ![Studio in the light theme](docs/images/studio-light.png) | ![Templates](docs/images/templates.png) |
-| ![Automations](docs/images/automations.png) | ![Apps](docs/images/apps.png) |
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/before-after-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/images/before-after-phone-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/before-after-dark.webp">
+  <img src="docs/images/before-after-light.webp" width="100%" alt="Before, Playing Visual Studio Code with a timer. After, the Coding picture, Atlas, Refactoring the parser, Two tests to go, a timer and a View repository button.">
+</picture>
+
+<sub>Presence Studio’s preview follows Discord’s layout. We haven’t compared it with a second signed-in account.</sub>
+
+## Make your first activity
+
+Pick a template. Click the preview to edit the words and picture. Your Discord activity changes when you press **Apply**.
+
+<details open>
+<summary><b>Watch the demo</b> · 18 seconds</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="docs/images/studio-dark.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/studio-light.webp">
+    <img src="docs/images/demo.gif" width="960" alt="The editor lets you choose a template, edit the activity text, change the picture and press Apply.">
+  </picture>
+</p>
+
+[Open the animation](docs/images/demo.gif)
+
+</details>
+
+## What you can do
+
+- **Save a profile** for coding, studying, gaming or music.
+- **Frame a picture or GIF** on your computer. Add a timer and buttons.
+- **Switch automatically** when you open an app, play music or reach a time you choose.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/images/gallery-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/images/gallery-phone-light.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/gallery-dark.webp">
+  <img src="docs/images/gallery-light.webp" width="100%" alt="The Coding template beside saved profiles for Coding, Designing, Studying, Gaming, Music and Streaming.">
+</picture>
+
+<details>
+<summary>Frame a picture and preview it at Discord’s size</summary>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/your-picture-dark.webp">
+    <img src="docs/images/your-picture-light.webp" width="724" alt="A mountain sunset in the crop tool with a smaller preview beside it.">
+  </picture>
+</p>
+
+[How picture uploads work](#privacy)
+
+</details>
+
+<details>
+<summary>Set up automatic switching</summary>
+
+Show **Coding** while VS Code is in front on weekdays. Take turns between **Gaming** and **Music** in the evening.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/switches-dark.webp">
+  <img src="docs/images/switches-light.webp" width="100%" alt="Rules for weekday coding, evening gaming and music, and time away.">
+</picture>
+
+</details>
+
+<details>
+<summary>Open full screenshots in light or dark mode</summary>
+
+| Window | Light | Dark |
+| --- | --- | --- |
+| Studio | [Light](docs/images/studio-light.webp) | [Dark](docs/images/studio-dark.webp) |
+| Templates | [Light](docs/images/templates-light.webp) | [Dark](docs/images/templates-dark.webp) |
+| Picture | [Light](docs/images/picture-light.webp) | [Dark](docs/images/picture-dark.webp) |
+| Framing | [Light](docs/images/upload-light.webp) | [Dark](docs/images/upload-dark.webp) |
+| Profiles | [Light](docs/images/profiles-light.webp) | [Dark](docs/images/profiles-dark.webp) |
+| Automatic | [Light](docs/images/automatic-light.webp) | [Dark](docs/images/automatic-dark.webp) |
+
+</details>
 
 ## Install
 
-There is no release yet. When there is one, it will be on the [releases page](https://github.com/RChefo/Presence-Studio/releases): an installer and a portable copy for Windows, disk images for macOS, and AppImage, deb and rpm for Linux.
+Keep the **Discord desktop app** running. Presence Studio connects to it directly. You don’t need a separate account or a Discord developer application.
 
-Until then, [build it yourself](CONTRIBUTING.md#set-up). `node app/dev/package.mjs` makes the packages for the system you are on.
+<!-- tested -->
 
-### You need a Discord application ID
+<details>
+<summary><b>Windows</b> · x64, ARM64 and portable ZIP</summary>
 
-Discord shows every activity under an application, and its name is what follows "Playing" unless a profile sets its own. The app guides you: create an application in the [Developer Portal](https://discord.com/developers/applications), copy its ID, paste it once. It takes about a minute and is free.
+| Windows | Installer | Portable |
+| --- | --- | --- |
+| x64 | [EXE](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_x64-setup.exe) | [ZIP](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/presence-studio-0.2.0-portable-x86_64.zip) |
+| ARM64 | [EXE](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_arm64-setup.exe) | [ZIP](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/presence-studio-0.2.0-portable-aarch64.zip) |
+
+Run the installer or extract the ZIP and open Presence Studio. If SmartScreen warns you, choose **More info** and then **Run anyway**.
+
+</details>
+
+<details>
+<summary><b>macOS</b> · Apple silicon and Intel</summary>
+
+[Apple silicon DMG](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_aarch64.dmg) · [Intel DMG](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_x64.dmg)
+
+Open the DMG, drag Presence Studio to Applications and open it once. If macOS blocks it, go to **System Settings → Privacy & Security → Open Anyway**.
+
+</details>
+
+<details>
+<summary><b>Linux</b> · x64 and ARM64</summary>
+
+| Linux | AppImage | Packages |
+| --- | --- | --- |
+| x64 | [AppImage](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_amd64.AppImage) | [DEB](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_amd64.deb) · [RPM](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio-0.2.0-1.x86_64.rpm) |
+| ARM64 | [AppImage](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_aarch64.AppImage) | [DEB](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio_0.2.0_arm64.deb) · [RPM](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/Presence.Studio-0.2.0-1.aarch64.rpm) |
+
+Make the AppImage executable with `chmod +x` followed by its file name, then open it. Or install the DEB or RPM with your package manager.
+
+</details>
+
+Windows and macOS may warn you because the installers have no paid signing certificate. [0.2.0 checksums](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/SHA256SUMS) · [All releases](https://github.com/RChefo/Presence-Studio/releases)
+
+## Updates
+
+The installed app checks at startup and every six hours without opening a window. Select **Update now** to download, verify the signature, install and reopen. Your profiles, settings and activity stay in place.
+
+Windows restores the previous version if an update fails. Installed copies of 0.1.0 update the same way. **Portable copies need manual updates.**
+
+## Privacy
+
+Presence Studio has no accounts, servers of its own or tracking. It never asks for a password or token. It leaves Discord unchanged. App detection, extensions and media access are off by default. **Go private** hides your activity immediately.
+
+**Pictures are public to anyone with the link.** You frame PNG, JPEG, WebP and GIF files locally. Discord needs an online image, so Studio asks before uploading on **Apply**. It removes the file name, location and camera details before sending the picture to img402.dev or Pixhost (18+). [Privacy details](PRIVACY.md)
+
+## Performance
+
+| Windows 11 · Ryzen 7 5700X | Measurement |
+| --- | --- |
+| Background memory | 13 MB |
+| Idle CPU | Under 0.05% of one core |
+| Window opens in | About 0.6 s |
+| Installer | About 3 MB |
+
+Closing the window leaves one native process running without a browser. The open window uses the system web view like a browser tab. [How we measured](docs/PERFORMANCE.md)
 
 ## Integrations
 
-| | Shows | |
-|---|---|---|
-| VS Code and editors based on it | Language, and with your permission project, file and line | [extension](extensions/vscode) |
-| Chrome, Edge, Brave, Opera, Vivaldi, Firefox | Pages and media, on sites you switch on one by one | [extension](extensions/browser) |
-| Media players | Track and artist, through the controls of the system (Windows, Linux) | built in |
-| Other tools | Anything that can write a line of JSON to a pipe | [protocol](docs/PROTOCOL.md) |
+<details>
+<summary>Editor and browser downloads, media players and custom tools</summary>
 
-## Systems
+- **VS Code, Cursor and VSCodium** · [Install the VSIX](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/presence-studio-vscode-0.2.0.vsix).
+- **Chromium browsers** · [Download the ZIP](https://github.com/RChefo/Presence-Studio/releases/download/v0.2.0/presence-studio-chromium-0.2.0.zip), extract it and load the folder in developer mode.
+- **Firefox** · [Load a temporary add-on](extensions/browser).
+- **Media players** · Show music on Windows and Linux.
+- **Your own tools** · [Send one line of JSON](docs/PROTOCOL.md).
 
-| | Windows 10, 11 | macOS | Linux X11 | Linux Wayland |
-|---|---|---|---|---|
-| Presence, profiles, automations by time | yes | yes | yes | yes |
-| App in front, app opens or closes | yes | yes | yes | Sway and similar only |
-| Away | yes | yes | yes | yes |
-| Media | yes | no | yes | yes |
-| Shortcuts | yes | yes | yes | no |
+The extensions are not in the extension stores. [Guide to live values](docs/GUIDE.md#live-values)
 
-The app reads what your system can do and says so where it matters.
+</details>
 
-### What has been verified
+## Troubleshooting
 
-Honesty first, because "works" can mean many things:
+<details>
+<summary>Why isn’t my activity showing up?</summary>
 
-- **Windows 11:** run and tested as a packaged app. Windows 10 was not tried. The installer was tested in Wine, not yet on a clean Windows.
-- **Linux:** the deb package and the AppImage were installed and used, window included, in a Debian 12 container under X11. The background part was also tested under Sway and Hyprland. The rpm package was built but not installed.
-- **macOS:** the background part passes the compiler's checks. The window has not been compiled there, and nobody has run any of it.
-- **Discord:** connection and refusal of a wrong application ID were tried with the real app. Showing an activity was tested only against a stand-in that follows the same protocol.
+Open the Discord desktop app and keep it running. A browser tab won’t work. Press **Apply** in Presence Studio. If you used **Go private**, check that your activity is visible again.
 
-## Good to know
+[More troubleshooting](docs/GUIDE.md#something-is-wrong) · [Report a bug](https://github.com/RChefo/Presence-Studio/issues)
 
-- You cannot see your own buttons on Discord. Others can.
-- If friends see nothing, look at Discord settings, Activity Privacy.
-- Discord allows five changes in 20 seconds. Faster changes are combined.
+</details>
 
-## Licence
+## Contribute
 
-MIT or Apache 2.0, whichever you prefer. [Third-party software](THIRD_PARTY_NOTICES.md).
+[Contribute to Presence Studio](CONTRIBUTING.md) · [Report a security issue](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-Presence Studio is not affiliated with, endorsed by or sponsored by Discord Inc.
+Made by [RChefo](https://github.com/RChefo). Licensed under MIT or Apache 2.0. Presence Studio is not affiliated with Discord.

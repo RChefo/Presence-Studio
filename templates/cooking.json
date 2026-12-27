@@ -11,6 +11,7 @@
   ],
   "icon": "cooking",
   "activity": {
+    "name": "Cooking",
     "details": "Cooking",
     "state": "Dinner is nearly ready",
     "large": {

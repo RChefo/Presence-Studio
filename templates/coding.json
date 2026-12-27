@@ -15,6 +15,7 @@
     "editor"
   ],
   "activity": {
+    "name": "Coding",
     "details": "Working on {project|a project}",
     "state": "{editing|Writing} {language|code}",
     "large": {

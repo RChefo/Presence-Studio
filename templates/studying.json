@@ -13,6 +13,7 @@
   "icon": "studying",
   "subject": "Linear algebra",
   "activity": {
+    "name": "Studying",
     "details": "Studying {activity|for an exam}",
     "state": "Back later",
     "large": {

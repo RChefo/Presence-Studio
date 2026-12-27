@@ -12,6 +12,7 @@
   ],
   "icon": "controller",
   "activity": {
+    "name": "Looking for players",
     "details": "Looking for players",
     "state": "Join in",
     "party": {

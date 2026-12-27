@@ -66,13 +66,12 @@ JSON files in the data folder, written to a temporary file first and then moved 
 Changes to profiles and rules are written one second after the first of them, so quick edits become one write; a power cut within that second loses them. Private mode, pausing, settings and hiding an app do not wait.
 
 Every such start is careful, because an older file could show something the user had hidden since. If the library or the settings are not the last ones, sharing starts paused, and older settings lose their permissions. If it is not known whether private mode was on, it is on. The user is told each time.
+
 SQLite was considered. It adds about 1.1 MB to a 1.6 MB program, and a library of 2,000 profiles loads in about 20 ms without it.
 
 ## Diagnostics
 
 There are no log files. The only thing a user can send is the problem report in **Settings → Your data**, which they see and copy themselves. It is built from states and counts: no profile names, texts, app names, file names or addresses. A test fills all of those with marker words and checks that none appears.
-
-[LogVeil](https://github.com/RChefo/LogVeil) removes secrets from text logs. As long as there is no free text to clean, adding it would only add code. If the app ever writes logs, they should pass through it.
 
 ## Updates
 
@@ -102,6 +101,7 @@ After an update the engine shows the same activity with the time it had, even if
 - The pipe or socket accepts only the current user. On Windows its name is new on every start, and the window and the browser bridge check who owns it (the VS Code extension cannot, because Node.js offers no way to ask). Connections of integrations can report and nothing else.
 - Hiding an application also silences its extension, whichever window is in front.
 - The interface can call only the commands listed in `app/src-tauri/src/main.rs`. It has no general file, shell or network access.
+- Pictures are uploaded only by `app/src-tauri/src/pictures.rs`, only to two fixed hosts, and only after the user agreed to that host. Which hosts and why: [research](research/image-hosting.md). The key that deletes a picture at Pixhost is never given to the page.
 - Templates and shared profiles are data. Every value is checked, sizes are limited, and what this version does not know is left out. Added profiles bring no shortcuts and no links to apps, their rules arrive switched off, and names of apps from the file are not shown until the user allows it. Replacing the library restores a backup completely, but pauses sharing.
 - Updates install only with a valid signature of the project's key.
 

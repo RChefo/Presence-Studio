@@ -11,6 +11,7 @@
   ],
   "icon": "code",
   "activity": {
+    "name": "Open source",
     "details": "Working on open source",
     "state": "Contributions welcome",
     "large": {

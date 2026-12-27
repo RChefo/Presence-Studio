@@ -12,6 +12,7 @@
   ],
   "icon": "guitar",
   "activity": {
+    "name": "Making music",
     "details": "Making music",
     "state": "In the studio",
     "large": {

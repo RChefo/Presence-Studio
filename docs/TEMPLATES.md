@@ -51,7 +51,7 @@ To start from something you already made, choose **Export as template** in the m
 | Key | Value |
 | --- | --- |
 | `kind` | `playing`, `listening`, `watching` or `competing` |
-| `name`, `details`, `state` | Up to 128 characters. Variables such as `{project}` are allowed, also with a text for when there is no value: `{project\|my project}` |
+| `name`, `details`, `state` | Up to 128 characters. Give every template a `name`: it is what people see after "Playing". Variables such as `{project}` are allowed, also with a text for when there is no value: `{project\|my project}` |
 | `detailsUrl`, `stateUrl` | An `https` address |
 | `display` | Which text friends see next to your name: `name`, `details` or `state` |
 | `large`, `small` | `src`, `text`, `url`. `src` is `art:` and the name of a drawing, or an `https` address |

@@ -11,6 +11,7 @@
   ],
   "icon": "moon",
   "activity": {
+    "name": "Away",
     "details": "Away from the computer",
     "state": "Back tomorrow",
     "large": {

@@ -1,110 +1,292 @@
-<main id="main">
-  <section class="block" style="padding-bottom:clamp(48px,6vw,80px)">
-    <h1>Decide what your Discord profile says you are doing</h1>
-    <p class="lead">Write it, look at it, then let others see it. Or let your apps and the time of day decide for you. Presence Studio is a free desktop app for Windows, macOS and Linux.</p>
-    <div class="actions">
-      <a class="button" href="{{repo}}">Get the source on GitHub</a>
-      <span class="note">In development. There is no finished version to download yet.</span>
+<main id="main" class="landing">
+  <section class="intro" aria-labelledby="title">
+    <div class="wrap hero">
+      <div class="pitch">
+        <h1 id="title">Design your<br> Discord <span>activity.<svg viewBox="0 0 244 26" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M6 19C83 -1 163 21 238 7" fill="none" stroke="currentColor" stroke-width="5"/>
+          <path d="M0 13h12v12H0zM232 1h12v12h-12z" fill="currentColor"/>
+        </svg></span></h1>
+        <p class="lead">Choose the words, picture, timer and buttons your friends see. Preview every change before you press <strong>Apply</strong>.</p>
+        <div class="actions">
+          <a id="download" class="button" href="#install">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/>
+            </svg>
+            <span><span id="download-label">Choose a download</span> <small id="download-format" hidden></small></span>
+          </a>
+          <a class="guide" href="#demo">Try the demo</a>
+        </div>
+        <div class="alternatives" aria-label="Direct downloads" role="group">
+          <a data-system="Windows" data-format="x64 installer" href="{{download}}/Presence.Studio_{{version}}_x64-setup.exe">Windows x64</a>
+          <a data-system="macOS" data-format="Apple silicon DMG" href="{{download}}/Presence.Studio_{{version}}_aarch64.dmg">macOS Apple silicon</a>
+          <a data-system="Linux" data-format="x64 AppImage" href="{{download}}/Presence.Studio_{{version}}_amd64.AppImage">Linux x64</a>
+          <a id="more-builds" href="#install" hidden>All builds</a>
+        </div>
+        <p class="note">Free desktop app · Open source · {{version}}</p>
+      </div>
+      <div class="scene">
+        <svg class="hills" viewBox="0 0 1100 690" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#ff7650" d="M929 20h83v157h-83z"/>
+          <path fill="currentColor" d="m109 68 27 6 25-13-23 27zm58-30 16 4 16-8-15 17z"/>
+          <path fill="var(--ridge)" d="m100 690 270-326 221 171L981 109l119 160v421z"/>
+          <path fill="#206e68" d="m30 690 193-302 195 302zm491 0 254-366 128 118 149-195 48 62v381z"/>
+          <path fill="#0d3c40" d="m10 690 259-173 243 98 291-176 297 105v146z"/>
+          <path fill="#faebc3" d="m0 690 124-191 140 191zm660 0 237-330 203 330z"/>
+          <path fill="#72d3b6" d="m122 690 192-265 192 265zm590 0 303-414 297 414z"/>
+          <path fill="#0d3c40" d="m195 690 119-165 121 165h-64l-57-78-56 78zm615 0 205-280 202 280h-103l-99-137-100 137z"/>
+        </svg>
+        <a class="enlarge" href="images/studio-light.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="images/studio-dark.webp">
+            <img class="shot" src="images/studio-light.webp" width="2160" height="1440" fetchpriority="high" alt="Presence Studio editing the Designing profile. A preview of Welcome flow sits above the picture, words, timer and button controls.">
+          </picture>
+          <span class="sr">Open the full screenshot.</span>
+        </a>
+      </div>
     </div>
+  </section>
 
-    <div class="demo" role="group" aria-label="Try it: a draft and what is live">
-      <div class="screen">
-        <p class="tag"><b class="wide">Draft</b> <span>Only you see this</span></p>
-        <div class="act">
-          <span class="kind" id="draft-kind">Playing</span>
-          <img id="draft-image" src="art/coding.png" width="120" height="120" alt="">
-          <div>
-            <b id="draft-title">Atlas</b>
-            <input id="draft-details" aria-label="Details" value="Refactoring the parser" maxlength="128" readonly autocomplete="off">
-            <input id="draft-state" aria-label="State" value="Two tests to go" maxlength="128" readonly autocomplete="off">
+  <section class="band comparison" aria-labelledby="compare">
+    <div class="wrap block">
+      <h2 id="compare">What friends see on Discord</h2>
+      <p>Go from an app name to the project you’re working on, with a link to the code.</p>
+      <picture>
+        <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="images/before-after-phone-dark.webp" width="840" height="1400">
+        <source media="(max-width: 640px)" srcset="images/before-after-phone-light.webp" width="840" height="1400">
+        <source media="(prefers-color-scheme: dark)" srcset="images/before-after-dark.webp">
+        <img src="images/before-after-light.webp" width="2160" height="920" loading="lazy" alt="Presence Studio preview. Before, Playing Visual Studio Code and a timer. After, the Coding picture, Atlas, Refactoring the parser, Two tests to go, a timer and a View repository button.">
+      </picture>
+    </div>
+  </section>
+
+  <section class="wrap block try" id="demo" aria-labelledby="try">
+    <div class="section-head">
+      <div>
+        <h2 id="try">From preview to profile</h2>
+        <p id="demo-intro">Pick a template, click the preview to edit it and press <strong>Apply</strong>.</p>
+      </div>
+      <a class="watch" href="images/demo.gif">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2v16l13-8z"/></svg>
+        Watch the 18-second demo
+      </a>
+    </div>
+    <div class="demo" id="playground" hidden>
+      <div class="keys" role="group" aria-label="Choose a profile to edit">
+        <button type="button" data-profile="coding" aria-pressed="true"><img src="art/coding.png" width="48" height="48" loading="lazy" alt="">Coding</button>
+        <button type="button" data-profile="designing" aria-pressed="false"><img src="art/designing.png" width="48" height="48" loading="lazy" alt="">Designing</button>
+        <button type="button" data-profile="studying" aria-pressed="false"><img src="art/studying.png" width="48" height="48" loading="lazy" alt="">Studying</button>
+        <button type="button" data-profile="music" aria-pressed="false"><img src="art/music.png" width="48" height="48" loading="lazy" alt="">Music</button>
+      </div>
+      <div class="editor">
+        <div class="draft">
+          <h3>Your draft</h3>
+          <div class="activity">
+            <img id="draft-image" src="art/coding.png" width="120" height="120" alt="" loading="lazy">
+            <div>
+              <span class="kind" id="draft-kind">Playing</span>
+              <strong id="draft-title">Atlas</strong>
+              <input id="draft-details" aria-label="First line of your draft" placeholder="First line" maxlength="128" autocomplete="off" dir="auto">
+              <input id="draft-state" aria-label="Second line of your draft" placeholder="Second line" maxlength="128" autocomplete="off" dir="auto">
+            </div>
           </div>
         </div>
-      </div>
-      <button class="go" id="go" type="button">Go live</button>
-      <div class="screen on">
-        <p class="tag"><b class="wide">Live</b> <span>Others see this now</span></p>
-        <div class="act">
-          <span class="kind" id="live-kind">Playing</span>
-          <img id="live-image" src="art/designing.png" width="120" height="120" alt="">
-          <div>
-            <b id="live-title">Welcome flow</b>
-            <p id="live-details">Onboarding, third pass</p>
-            <p id="live-state">Moving one line for an hour</p>
+        <button id="go" class="button" type="button">
+          <span>Apply</span>
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="next" d="M2 10h15m-6-6 6 6-6 6"/><path class="done" d="m3 10 5 5 9-10"/>
+          </svg>
+        </button>
+        <div class="result">
+          <h3>Friends’ view</h3>
+          <div class="activity">
+            <img id="live-image" src="art/designing.png" width="120" height="120" alt="" loading="lazy">
+            <div>
+              <span class="kind" id="live-kind"></span>
+              <strong id="live-title"></strong>
+              <p id="live-details" dir="auto"></p>
+              <p id="live-state" dir="auto"></p>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="keys">
-        <button type="button" data-profile="coding" aria-pressed="true"><img src="art/coding.png" alt="" width="38" height="38">Coding</button>
-        <button type="button" data-profile="designing" class="live" aria-pressed="false"><img src="art/designing.png" alt="" width="38" height="38">Designing</button>
-        <button type="button" data-profile="studying" aria-pressed="false"><img src="art/studying.png" alt="" width="38" height="38">Studying</button>
-        <button type="button" data-profile="music" aria-pressed="false"><img src="art/music.png" alt="" width="38" height="38">Music</button>
       </div>
       <p class="sr" role="status" id="said"></p>
     </div>
   </section>
 
-  <section class="band">
-    <div class="block">
-      <picture>
-        <source srcset="images/studio-dark.png" media="(prefers-color-scheme: dark)">
-        <img class="shot" src="images/studio-light.png" width="1620" height="1080" loading="lazy" alt="The studio: draft and live side by side, profiles as a row of keys, and all fields of the activity below.">
-      </picture>
+  <section class="wrap features" aria-label="Features">
+    <div class="pair">
+      <div>
+        <h2>A profile for each activity</h2>
+        <p>Start with a template for coding, studying or gaming. Give each profile its own words and artwork.</p>
+        <a class="enlarge" href="images/profiles-light.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="images/profiles-dark.webp">
+            <img class="shot" src="images/profiles-light.webp" width="2160" height="1440" loading="lazy" alt="The Profiles window with six illustrated profiles. Coding is on Discord and the others have an Apply button.">
+          </picture>
+          <span class="sr">Open the full screenshot.</span>
+        </a>
+      </div>
+      <div>
+        <h2>Your own picture or GIF</h2>
+        <p>Frame a PNG, JPEG, WebP or GIF on your computer. Check the small preview before you <a href="#privacy">share the picture</a>.</p>
+        <a class="enlarge" href="images/upload-light.webp">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="images/upload-dark.webp">
+            <img class="shot" src="images/upload-light.webp" width="2160" height="1440" loading="lazy" alt="A mountain sunset in the picture editor with a crop frame, zoom control and a small Discord preview.">
+          </picture>
+          <span class="sr">Open the full screenshot.</span>
+        </a>
+      </div>
+    </div>
+    <div class="automatic block">
+      <div class="split">
+        <h2>Switch profiles automatically</h2>
+        <p>Show Coding when VS Code is in front on weekdays. Alternate between Gaming and Music every 20 minutes in the evening.</p>
+      </div>
+      <a class="enlarge" href="images/switches-light.webp">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="images/switches-dark.webp">
+          <img class="shot" src="images/switches-light.webp" width="2064" height="720" loading="lazy" alt="Automatic switching rules for weekday coding, evening gaming and music, and time away.">
+        </picture>
+        <span class="open">Open full screenshot</span>
+      </a>
+      <details>
+        <summary>Connect an editor, browser or media player</summary>
+        <ul>
+          <li>For VS Code, Cursor and VSCodium, install the <a href="{{download}}/presence-studio-vscode-{{version}}.vsix">VSIX extension</a>.</li>
+          <li>For Chromium browsers, extract the <a href="{{download}}/presence-studio-chromium-{{version}}.zip">extension ZIP</a> and load it in developer mode. In Firefox, load the extension as a temporary add-on. The extensions aren’t in the stores.</li>
+          <li>Switch when music starts in a media player on Windows or Linux, or send a line of JSON from your own tools.</li>
+        </ul>
+      </details>
     </div>
   </section>
 
-  <div class="block">
-    <section class="row">
-      <div>
-        <h2>It can change by itself</h2>
-        <p>Rules read like sentences. The first one that matches wins, and the app always says why it shows what it shows. App detection is off until you turn it on.</p>
+  <section class="band" id="install" aria-labelledby="install-title">
+    <div class="wrap block">
+      <h2 id="install-title">Install Presence Studio {{version}}</h2>
+      <p class="lead">Keep the <strong>Discord desktop app</strong> running. You don’t need a separate account or a Discord developer application.</p>
+      <!-- tested -->
+      <div class="systems">
+        <section>
+          <h3>Windows</h3>
+          <dl>
+            <div>
+              <dt>x64</dt>
+              <dd><a href="{{download}}/Presence.Studio_{{version}}_x64-setup.exe" aria-label="Windows x64 installer">Installer</a>
+                <a href="{{download}}/presence-studio-{{version}}-portable-x86_64.zip" aria-label="Windows x64 portable ZIP">Portable ZIP</a></dd>
+            </div>
+            <div>
+              <dt>ARM64</dt>
+              <dd><a id="windows-arm" href="{{download}}/Presence.Studio_{{version}}_arm64-setup.exe" aria-label="Windows ARM64 installer">Installer</a>
+                <a href="{{download}}/presence-studio-{{version}}-portable-aarch64.zip" aria-label="Windows ARM64 portable ZIP">Portable ZIP</a></dd>
+            </div>
+          </dl>
+          <p>Run the installer or extract the ZIP and open Presence Studio. If SmartScreen warns you, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
+        </section>
+        <section>
+          <h3>macOS</h3>
+          <dl>
+            <div>
+              <dt>Apple silicon</dt>
+              <dd><a href="{{download}}/Presence.Studio_{{version}}_aarch64.dmg" aria-label="macOS Apple silicon DMG">DMG</a></dd>
+            </div>
+            <div>
+              <dt>Intel</dt>
+              <dd><a href="{{download}}/Presence.Studio_{{version}}_x64.dmg" aria-label="macOS Intel DMG">DMG</a></dd>
+            </div>
+          </dl>
+          <p>Open the DMG. Drag Presence Studio to Applications and open it once. If macOS blocks it, go to <strong>System Settings → Privacy &amp; Security → Open Anyway</strong>.</p>
+        </section>
+        <section>
+          <h3>Linux</h3>
+          <dl>
+            <div>
+              <dt>x64</dt>
+              <dd><a href="{{download}}/Presence.Studio_{{version}}_amd64.AppImage" aria-label="Linux x64 AppImage">AppImage</a>
+                <a href="{{download}}/Presence.Studio_{{version}}_amd64.deb" aria-label="Linux x64 DEB">DEB</a>
+                <a href="{{download}}/Presence.Studio-{{version}}-1.x86_64.rpm" aria-label="Linux x64 RPM">RPM</a></dd>
+            </div>
+            <div>
+              <dt>ARM64</dt>
+              <dd><a id="linux-arm" href="{{download}}/Presence.Studio_{{version}}_aarch64.AppImage" aria-label="Linux ARM64 AppImage">AppImage</a>
+                <a href="{{download}}/Presence.Studio_{{version}}_arm64.deb" aria-label="Linux ARM64 DEB">DEB</a>
+                <a href="{{download}}/Presence.Studio-{{version}}-1.aarch64.rpm" aria-label="Linux ARM64 RPM">RPM</a></dd>
+            </div>
+          </dl>
+          <p>Make the AppImage executable with <code>chmod +x</code> followed by the file name, then open it. Or install the DEB or RPM with your package manager.</p>
+        </section>
       </div>
-      <ol class="rules">
-        <li>When <b>it is weekdays, 09:00 to 17:00</b> and <b>Visual Studio Code is in front</b>, show <b>Coding</b></li>
-        <li>When <b>it is every day, 19:00 to 01:00</b>, take turns between <b>Gaming</b> <b>Music</b> <b>Studying</b></li>
-        <li>When <b>I am away for 15 minutes</b>, show nothing</li>
-      </ol>
-    </section>
-    <section class="row">
-      <div>
-        <h2>Pictures are included</h2>
-        <p>Original artwork you can use freely, and templates to start from. A template is plain data and cannot run anything on your computer. <a href="templates.html">Make your own</a>.</p>
+      <p class="note">Windows and macOS may show a warning because the installers have no paid signing certificate.</p>
+      <p class="release-links"><a href="{{download}}/SHA256SUMS">SHA256 checksums</a> · <a href="{{repo}}/releases">All releases</a></p>
+      <div class="split updates">
+        <h3>Updates</h3>
+        <div>
+          <p>The installed app checks at startup and every six hours without opening a window. Choose <strong>Update now</strong> to download the update, verify its signature, install it and reopen the app. Your profiles, settings and activity stay in place.</p>
+          <p>Windows restores the previous version if an update fails. Installed copies of 0.1.0 update the same way. Portable copies need manual updates.</p>
+        </div>
       </div>
-      <div class="art">{{art}}</div>
-    </section>
-  </div>
-
-  <section class="band">
-    <div class="block">
-      <h2>You will not notice it running</h2>
-      <p class="lead">The part that stays on is a native program without a browser inside. The window is a second program that ends when you close it.</p>
-      <dl class="figures">
-        <div><dt>memory in the background</dt><dd>13 MB</dd></div>
-        <div><dt>of one processor core while idle</dt><dd>under 0.05 %</dd></div>
-        <div><dt>Windows installer</dt><dd>2.8 MB</dd></div>
-      </dl>
-      <p class="note" style="margin-top:32px">Working set and CPU on Windows 11 with a Ryzen 7 5700X. The open window needs far more. <a href="performance.html">All numbers and how we measured</a>.</p>
     </div>
   </section>
 
-  <section class="block two">
-    <h2>Private by default</h2>
-    <ul class="plain">
-      <li>No account, no servers of ours, no tracking.</li>
-      <li>It talks to the Discord app on your computer. It never asks for your Discord password and does not change Discord.</li>
-      <li>File names, page titles and the like stay empty until you allow each one.</li>
-      <li>Private mode hides everything at once and stops looking at your apps.</li>
-      <li><a href="privacy.html">Everything that can leave your computer, in one table</a></li>
-    </ul>
-  </section>
-
-  <section class="block two" style="padding-top:0">
-    <h2>Questions</h2>
+  <section class="wrap block split" id="privacy" aria-labelledby="privacy-title">
     <div>
-      <details><summary>Is this allowed by Discord?</summary><p>It uses the local interface that Discord made for showing activities. It does not use your account, modify the Discord app, or act as you. Discord can change its rules, and you are responsible for what you show.</p></details>
-      <details><summary>Why do I need an application ID?</summary><p>Discord shows every activity under an application. You make your own in the Discord Developer Portal, for free, in about a minute. <a href="guide.html">The guide shows how</a>.</p></details>
-      <details><summary>Why can I not see my buttons?</summary><p>Discord hides your own buttons from you. Others see them.</p></details>
-      <details><summary>Does it work with Discord in a browser?</summary><p>No. Only the desktop app accepts activities from other programs.</p></details>
-      <details><summary>Does it work on my system?</summary><p>It has been run on Windows 11. On Linux it has been run in a Debian 12 container, not yet on a real desktop. Nobody has tried it on macOS yet. <a href="{{repo}}#systems">What works where</a>.</p></details>
+      <h2 id="privacy-title">What you share</h2>
+      <a class="more" href="privacy.html">Read the privacy guide</a>
+    </div>
+    <div class="prose">
+      <p>Presence Studio has no accounts, servers of its own or tracking. It never asks for your password or token. It leaves Discord unchanged.</p>
+      <p>App detection, extensions and media access stay off until you turn them on. <strong>Go private</strong> hides your activity immediately.</p>
+      <p>Discord needs an online picture. When you press <strong>Apply</strong>, Studio asks before uploading to img402.dev or Pixhost (18+). It removes the file name, location and camera details. <strong>Anyone with the link can open the picture.</strong></p>
+    </div>
+  </section>
+
+  <section class="band" id="performance" aria-labelledby="performance-title">
+    <div class="wrap block">
+      <h2 id="performance-title">Performance</h2>
+      <p class="lead">Close the window and one native process keeps your activity running without a browser.</p>
+      <dl class="figures">
+        <div><dt>Background memory</dt><dd>13 MB</dd></div>
+        <div><dt>Of one core when idle</dt><dd>Under 0.05%</dd></div>
+        <div><dt>To open the window</dt><dd>About 0.6 s</dd></div>
+        <div><dt>Windows installer</dt><dd>About 3 MB</dd></div>
+      </dl>
+      <p class="note">Measured on Windows 11 with a Ryzen 7 5700X. The open window uses the system web view like a browser tab. <a href="performance.html">How we measured</a></p>
+    </div>
+  </section>
+
+  <section class="wrap block split questions" aria-labelledby="questions">
+    <div>
+      <h2 id="questions">Questions</h2>
+      <a class="more" href="guide.html">Open the guide</a>
+    </div>
+    <div>
+      <details>
+        <summary>Why isn’t my activity showing up?</summary>
+        <p>Open the Discord desktop app. Discord in a browser can’t receive your activity. Check whether you’ve gone private, then press <strong>Apply</strong> in Presence Studio.</p>
+      </details>
+      <details>
+        <summary>Can I edit a profile without sharing it?</summary>
+        <p>Yes. Click the preview and change the words or picture. Your friends see the change only after you press <strong>Apply</strong>.</p>
+      </details>
+      <details>
+        <summary>How do I update a portable copy?</summary>
+        <p>Download and extract the <a href="#install">new Windows ZIP</a> for your system. Portable copies don’t update themselves.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="final" aria-labelledby="start">
+    <svg viewBox="0 0 1500 320" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#ff7650" d="M1318 0h86v127h-86z"/>
+      <path fill="#206e68" d="M-100 320 126 2l229 318zm1200 0 260-268 200 268z"/>
+      <path fill="#0d3c40" d="M0 320V149l426 171zm1000 0 500-177v177z"/>
+      <path fill="#faebc3" d="M-50 320 52 165l107 155zm1180 0 115-181 127 181z"/>
+      <path fill="#72d3b6" d="M74 320 236 86l169 234zm1100 0L1430 32l175 288z"/>
+      <path fill="#0d3c40" d="m156 320 80-116 84 116h-43l-41-56-37 56zm1093 0 181-199 142 199h-69l-73-101-91 101z"/>
+    </svg>
+    <div class="wrap">
+      <h2 id="start">Design your first activity</h2>
+      <a class="button" href="#install">Get Presence Studio {{version}}</a>
     </div>
   </section>
 </main>

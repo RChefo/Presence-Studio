@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Before and after · Presence Studio preview</title>
+  <!-- Capture at 1080 × 460 or 420 × 700 with &phone=1, both at 2x. -->
+  <script>
+    const params = new URLSearchParams(location.search);
+    const theme = params.get("theme") === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.classList.toggle("phone", params.get("phone") === "1");
+  </script>
+  <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("../../app/src/assets/fonts/bricolage.woff2") format("woff2");
+      font-weight: 200 800;
+      font-display: block;
+    }
+    :root {
+      --paper: #f0e1d6;
+      --ink: #2a2032;
+      --muted: #604d60;
+      --shadow: #49263836;
+    }
+    [data-theme="dark"] {
+      --paper: #342c49;
+      --ink: #fff8ed;
+      --muted: #e3d9ec;
+      --shadow: #0c071d85;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font: 500 2.25vw/1.2 "Bricolage Grotesque", system-ui, sans-serif;
+    }
+    main {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      aspect-ratio: 1080 / 460;
+      background: var(--paper);
+    }
+    figure {
+      position: relative;
+      isolation: isolate;
+      margin: 0;
+      padding: 3.35vw 5vw 0;
+    }
+    figcaption {
+      margin-block-end: 1.65vw;
+      font-weight: 780;
+      font-size: 3.8vw;
+      line-height: 1.08;
+      letter-spacing: -.028em;
+    }
+    img {
+      display: block;
+      inline-size: 40vw;
+      block-size: auto;
+      filter: drop-shadow(0 .8vw 1vw var(--shadow));
+    }
+    p {
+      margin-block: 2.45vw 0;
+      color: var(--muted);
+    }
+    .after {
+      background: #124d50;
+      color: #fff8ed;
+      --shadow: #051a2580;
+    }
+    .landscape {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+    .arrow {
+      position: absolute;
+      inset-block-start: 50%;
+      inset-inline-start: 50%;
+      inline-size: 6.1vw;
+      transform: translate(-50%, -50%);
+    }
+    .phone main {
+      aspect-ratio: 420 / 700;
+      grid-template-columns: 1fr;
+      grid-template-rows: 43% 57%;
+    }
+    .phone figure { padding: 6.5vw 9vw 0; }
+    .phone .after { padding-block-start: 10vw; }
+    .phone figcaption { font-size: 7.6vw; margin-block-end: 3.3vw; }
+    .phone img { inline-size: 82vw; filter: drop-shadow(0 1.4vw 2.1vw var(--shadow)); }
+    .phone p { margin-block-start: 2.5vw; font-size: 4.55vw; }
+    .phone .arrow {
+      inset-block-start: 43%;
+      inline-size: 12vw;
+      transform: translate(-50%, -50%) rotate(90deg);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <figure>
+      <figcaption>Before</figcaption>
+      <img data-card="before" alt="Playing Visual Studio Code with an elapsed time.">
+      <p>Preview in Presence Studio</p>
+    </figure>
+    <figure class="after">
+      <svg class="landscape" viewBox="0 0 540 460" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="#ff7650" d="M414 0h60v103h-60z"/>
+        <path fill="#206e68" d="m0 303 141-216 251 373H0z"/>
+        <path fill="#0d3c40" d="m0 353 250-97 160 49 130-142v297H0z"/>
+        <path fill="#faebc3" d="M-82 460 79 218l169 242z"/>
+        <path fill="#72d3b6" d="M170 460 434 84l268 376z"/>
+        <path fill="#0d3c40" d="M254 460 434 205l183 255h-86l-97-135-94 135z"/>
+      </svg>
+      <figcaption>After</figcaption>
+      <img data-card="after" alt="Playing Atlas with the Coding picture, Refactoring the parser, Two tests to go, a timer and a View repository button.">
+    </figure>
+    <svg class="arrow" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="32" fill="#ffcf62"/>
+      <path d="M17 32h29m-12-12 12 12-12 12" fill="none" stroke="#2a2032" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </main>
+  <script>
+    for (const card of document.images) {
+      card.src = "../images/card-" + card.dataset.card + "-" + theme + ".webp";
+    }
+  </script>
+</body>
+</html>
