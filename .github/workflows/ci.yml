@@ -5,7 +5,8 @@ on:
 permissions: { contents: read }
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A cancelled run on main would make the badge say that something fails.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # The compiler that the programs were tested with. A newer one brings new lints and is a change of its own.
 env:
