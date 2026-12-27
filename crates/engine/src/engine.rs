@@ -62,7 +62,9 @@ const SYSTEM_MEDIA: u64 = 0;
 /// The Discord application that everyone uses who has not chosen one of their own. Discord's terms
 /// keep application IDs out of the source of open-source projects, so the build puts it in. A
 /// program that was built without one reads it when it starts, or else asks the user.
-const BUILT_IN_APP: Option<&str> = option_env!("PRESENCE_STUDIO_APP_ID");
+// `used` keeps it in the file as text, where package.mjs looks for it. Some compilers dissolve it otherwise.
+#[used]
+static BUILT_IN_APP: Option<&str> = option_env!("PRESENCE_STUDIO_APP_ID");
 
 fn built_in_app() -> String {
     let id = match BUILT_IN_APP {
