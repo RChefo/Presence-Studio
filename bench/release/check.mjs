@@ -38,6 +38,10 @@ const until = async (test, ms = 30_000) => {
   return false;
 };
 const run = (program, args = []) => execFileSync(program, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+// The test looks into the window through a port of WebView2. With administrator rights, which the machines of
+// GitHub always give, WebView2 takes that only from the settings of the machine and not from the environment.
+if (windows && run("whoami", ["/groups"]).includes("S-1-16-12288"))
+  run("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments", "/v", "presence-studio.exe", "/t", "REG_SZ", "/d", "--remote-debugging-port=9222", "/f"]);
 const quiet = (program, args) => {
   try {
     return run(program, args);
@@ -113,7 +117,8 @@ function processes() {
     const list = quiet("powershell", ["-NoProfile", "-Command", `ConvertTo-Json -Compress @(Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '${place}\\*' -or $_.ExecutablePath -like '${data}\\update\\*' } | Select-Object Name, ProcessId)`]);
     return JSON.parse(list || "[]").map((p) => ({ name: p.Name.replace(".exe", ""), pid: p.ProcessId }));
   }
-  return quiet("ps", ["-axo", "pid=,comm="]).split("\n").map((l) => /^\s*(\d+)\s+(.*)$/.exec(l)).filter(Boolean)
+  // Z: it has ended, and only its number waits to be read. Containers have nobody who reads it.
+  return quiet("ps", ["-axo", "pid=,stat=,comm="]).split("\n").map((l) => /^\s*(\d+)\s+[^Z\s]\S*\s+(.*)$/.exec(l)).filter(Boolean)
     // Linux shortens the names of processes to 15 letters.
     .map(([, pid, path]) => ({ pid: Number(pid), name: /presence-engine/.test(path) ? "presence-engine" : /presence-studio?$|presence-studi/.test(path) ? "presence-studio" : "" }))
     .filter((p) => p.name);
