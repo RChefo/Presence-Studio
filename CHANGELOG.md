@@ -26,7 +26,6 @@ A new interface, your own pictures, and no Discord application to set up. Profil
 - One button, Apply, saves, uploads new pictures and shows the activity. It says when everything is live already
 - A profile without a name shows "Presence Studio" on Discord
 - Animation only where something moves or changes, short, and off when the window is hidden or the system asks for less motion
-
 - The macOS app has a seal of its own. macOS still asks before it opens the app for the first time, because there is no paid certificate
 
 ### Fixed
