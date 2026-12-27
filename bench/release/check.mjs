@@ -135,10 +135,15 @@ let page;
 async function attach() {
   const kit = join(import.meta.dirname, "playwright-core");
   const { chromium } = existsSync(kit) ? require(kit) : createRequire(join(import.meta.dirname, "../../app/package.json"))("@playwright/test");
-  let browser;
-  await until(async () => (browser = await chromium.connectOverCDP("http://127.0.0.1:9222").catch(() => undefined)), 60_000);
-  if (!browser) throw new Error("the window did not open");
-  page = browser.contexts()[0].pages()[0];
+  // The port answers a moment before the page exists.
+  page = undefined;
+  await until(async () => {
+    const browser = await chromium.connectOverCDP("http://127.0.0.1:9222").catch(() => undefined);
+    page = browser?.contexts()[0]?.pages()[0];
+    if (browser && !page) await browser.close();
+    return page;
+  }, 60_000);
+  if (!page) throw new Error("the window did not open");
   page.setDefaultTimeout(20_000);
   await page.locator("button").first().waitFor();
   return page;
